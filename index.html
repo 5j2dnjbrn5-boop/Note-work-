@@ -695,7 +695,7 @@
         // =========================================================================
         // 4. ตัวแปรสถานะ (STATE MANAGEMENT)
         // =========================================================================
-        const TODAY_OBJ = new Date(2026, 10, 26); // พฤหัสบดีที่ 26 พฤศจิกายน 2026
+        const TODAY_OBJ = new Date(); // ดึงวันที่ปัจจุบันจริงจากเครื่องอัตโนมัติ
         const TODAY_STR = formatDateISO(TODAY_OBJ);
 
         let currentYear = TODAY_OBJ.getFullYear();
@@ -851,7 +851,7 @@
             const hours = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17]; // 08:00 ถึง 18:00 (10 ช่อง)
             const todayDayName = THAI_DAYS_FULL[TODAY_OBJ.getDay()];
 
-            document.getElementById('current-day-indicator').textContent = `วันนี้: วัน${todayDayName}`;
+            document.getElementById('current-day-indicator').textContent = `วันนี้: ${formatThaiDateFull(TODAY_STR)}`;
 
             // หัวตารางแสดงช่วงเวลา 08:00 - 18:00
             let html = `
