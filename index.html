@@ -2,8 +2,17 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>สมุดจดการบ้าน & ตารางเรียน</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>StudyMate - จดการบ้าน & ตารางเรียน</title>
+    <!-- ตั้งค่า PWA & Icon สำหรับ iOS / Android เวลากดเพิ่มลงหน้าจอโฮม -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="StudyMate">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#5393e6">
+    <link id="favicon-link" rel="icon" type="image/png" href="icon.png">
+    <link id="apple-icon-link" rel="apple-touch-icon" sizes="180x180" href="icon.png">
+    <link id="manifest-link" rel="manifest" href="">
     <!-- โหลด Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- โหลดฟอนต์ภาษาไทย Prompt และ Sarabun -->
@@ -61,18 +70,18 @@
 <body class="min-h-screen flex flex-col bg-slate-50">
 
     <!-- ==================== 1. หน้าโหลดรอเข้า (SPLASH SCREEN) ==================== -->
-    <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white transition-opacity duration-500">
+    <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 text-white transition-opacity duration-500">
         <div class="relative flex items-center justify-center mb-6">
-            <div class="absolute w-28 h-28 bg-white/20 rounded-full animate-ring"></div>
-            <div class="relative w-20 h-20 bg-white text-indigo-600 rounded-3xl shadow-2xl flex items-center justify-center animate-book">
-                <i class="ph-duotone ph-notebook text-5xl"></i>
+            <div class="absolute w-32 h-32 bg-white/25 rounded-full animate-ring"></div>
+            <div class="relative w-24 h-24 rounded-[26px] shadow-2xl overflow-hidden animate-book bg-sky-400 ring-4 ring-white/30">
+                <img id="splash-app-icon" src="icon.png" alt="StudyMate Icon" class="w-full h-full object-cover">
             </div>
         </div>
         <h1 class="text-2xl md:text-3xl font-bold tracking-tight mb-2 text-center px-4">StudyMate ปฏิทิน & ตารางเรียน</h1>
-        <p class="text-indigo-100 text-sm md:text-base mb-8 animate-pulse text-center px-4">กำลังเตรียมตารางเรียนและการบ้านของคุณ...</p>
+        <p class="text-sky-100 text-sm md:text-base mb-8 animate-pulse text-center px-4">กำลังเตรียมตารางเรียนและการบ้านของคุณ...</p>
         
         <!-- แถบโหลดจำลอง -->
-        <div class="w-48 h-1.5 bg-white/20 rounded-full overflow-hidden mb-6">
+        <div class="w-48 h-1.5 bg-white/25 rounded-full overflow-hidden mb-6">
             <div id="splash-progress" class="h-full bg-white rounded-full transition-all duration-1000 w-0"></div>
         </div>
 
@@ -87,8 +96,8 @@
             <!-- โลโก้และชื่อแอป -->
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white flex items-center justify-center shadow-md shadow-indigo-200">
-                        <i class="ph-fill ph-calendar-check text-xl"></i>
+                    <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-sky-200 border border-sky-200/60 bg-sky-400 flex-shrink-0">
+                        <img id="header-app-icon" src="icon.png" alt="StudyMate Logo" class="w-full h-full object-cover">
                     </div>
                     <div>
                         <h1 class="font-bold text-slate-800 text-lg leading-tight">StudyMate</h1>
@@ -502,6 +511,161 @@
     </div>
 
     <script>
+        // =========================================================================
+        // 0. สร้างไอคอนแอปความละเอียดสูง (ตามแบบรูปภาพ) + ระบบ PWA ADD TO HOME SCREEN
+        // =========================================================================
+        const APP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+            <defs>
+                <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#7cd1f9"/>
+                    <stop offset="50%" stop-color="#5ca7e8"/>
+                    <stop offset="100%" stop-color="#4878cf"/>
+                </linearGradient>
+                <linearGradient id="flaskLiquid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#60b5f7"/>
+                    <stop offset="100%" stop-color="#2a6fd1"/>
+                </linearGradient>
+            </defs>
+            <!-- พื้นหลังไล่เฉดสีฟ้าสี่เหลี่ยมจัตุรัสเต็มพื้นที่ -->
+            <rect width="512" height="512" fill="url(#bgGrad)"/>
+            
+            <!-- ประกายดาวและสัญลักษณ์อะตอมตกแต่ง -->
+            <g stroke="#ffffff" stroke-width="3.5" fill="none" opacity="0.8">
+                <ellipse cx="135" cy="405" rx="34" ry="13" transform="rotate(-30 135 405)"/>
+                <ellipse cx="135" cy="405" rx="34" ry="13" transform="rotate(30 135 405)"/>
+                <ellipse cx="135" cy="405" rx="34" ry="13" transform="rotate(90 135 405)"/>
+                <circle cx="135" cy="405" r="4" fill="#ffffff"/>
+                
+                <ellipse cx="92" cy="185" rx="22" ry="8" transform="rotate(-25 92 185)"/>
+                <ellipse cx="92" cy="185" rx="22" ry="8" transform="rotate(35 92 185)"/>
+                <circle cx="92" cy="185" r="3" fill="#ffffff"/>
+            </g>
+            <circle cx="115" cy="215" r="5" fill="#fde047" opacity="0.9"/>
+            <circle cx="72" cy="230" r="4" fill="#ffffff" opacity="0.85"/>
+            <path d="M78 320 L82 330 L92 334 L82 338 L78 348 L74 338 L64 334 L74 330 Z" fill="#fef08a" opacity="0.9"/>
+
+            <!-- ขวดทดลองวิทยาศาสตร์ด้านซ้าย -->
+            <g transform="translate(-14, 15) rotate(-14 115 300)">
+                <path d="M100 225 L126 225 L126 265 L154 328 C158 337 151 347 141 347 L85 347 C75 347 68 337 72 328 L100 265 Z" fill="#e0f2fe" stroke="#1e3a5f" stroke-width="8" stroke-linejoin="round"/>
+                <path d="M93 292 L133 292 L149 327 C151 333 147 340 140 340 L86 340 C79 340 75 333 77 327 Z" fill="url(#flaskLiquid)"/>
+                <rect x="94" y="217" width="38" height="10" rx="5" fill="#bae6fd" stroke="#1e3a5f" stroke-width="7"/>
+                <circle cx="106" cy="316" r="4.5" fill="#bae6fd"/>
+                <circle cx="122" cy="325" r="3.5" fill="#bae6fd"/>
+                <circle cx="114" cy="302" r="3" fill="#ffffff"/>
+            </g>
+
+            <!-- สมุดโน้ตจดการบ้านตรงกลาง -->
+            <g transform="rotate(-11 260 256)">
+                <!-- ปกหลังและสันสมุด -->
+                <rect x="150" y="96" width="215" height="305" rx="26" fill="#3b82c4" stroke="#1e3a5f" stroke-width="9"/>
+                <!-- หน้ากระดาษด้านล่าง -->
+                <path d="M164 365 L355 365 C362 365 366 372 366 380 C366 390 358 396 346 396 L174 396 C160 396 152 386 152 375 Z" fill="#e2e8f0" stroke="#1e3a5f" stroke-width="8"/>
+                <line x1="175" y1="378" x2="348" y2="378" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                <!-- หน้ากระดาษหลักสีขาว -->
+                <rect x="172" y="96" width="194" height="274" rx="20" fill="#ffffff" stroke="#1e3a5f" stroke-width="9"/>
+                <!-- แถบสันปกสีฟ้าอ่อนด้านซ้าย -->
+                <path d="M172 116 C172 104 180 96 192 96 L196 96 L196 370 L186 370 C176 370 172 362 172 350 Z" fill="#7dd3fc" stroke="#1e3a5f" stroke-width="8"/>
+                
+                <!-- ที่คั่นหนังสือสีแดงด้านบนขวา -->
+                <path d="M302 92 L334 92 L334 156 L318 142 L302 156 Z" fill="#f87171" stroke="#1e3a5f" stroke-width="7" stroke-linejoin="round"/>
+
+                <!-- ช่องเช็กลิสต์และเส้นบรรทัด -->
+                <rect x="214" y="132" width="16" height="16" rx="4" fill="none" stroke="#94a3b8" stroke-width="4"/>
+                <line x1="242" y1="140" x2="288" y2="140" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+                
+                <rect x="214" y="162" width="16" height="16" rx="4" fill="none" stroke="#94a3b8" stroke-width="4"/>
+                <line x1="242" y1="170" x2="312" y2="170" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+
+                <rect x="214" y="192" width="16" height="16" rx="4" fill="none" stroke="#94a3b8" stroke-width="4"/>
+                <line x1="242" y1="200" x2="296" y2="200" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+
+                <!-- เครื่องหมายถูก + ข้อความ "การบ้าน" -->
+                <path d="M206 254 L216 266 L236 238" fill="none" stroke="#1e3a5f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="244" y="264" font-family="'Prompt', 'Sarabun', sans-serif" font-size="31" font-weight="700" fill="#1e3a5f">การบ้าน</text>
+            </g>
+
+            <!-- ดินสอสีเหลืองวางพาดด้านขวา -->
+            <g transform="translate(362, 272) rotate(36)">
+                <!-- ยางลบสีชมพู -->
+                <rect x="-18" y="-115" width="36" height="26" rx="8" fill="#fca5a5" stroke="#1e3a5f" stroke-width="7"/>
+                <!-- ปลอกเหล็ก -->
+                <rect x="-18" y="-94" width="36" height="16" fill="#e2e8f0" stroke="#1e3a5f" stroke-width="7"/>
+                <!-- ตัวแท่งดินสอสีเหลือง -->
+                <rect x="-18" y="-78" width="36" height="132" fill="#fbbf24" stroke="#1e3a5f" stroke-width="7"/>
+                <line x1="-6" y1="-75" x2="-6" y2="50" stroke="#f59e0b" stroke-width="4"/>
+                <line x1="6" y1="-75" x2="6" y2="50" stroke="#fde68a" stroke-width="4"/>
+                <!-- ปลายไม้ดินสอ -->
+                <polygon points="-18,54 18,54 0,94" fill="#fde68a" stroke="#1e3a5f" stroke-width="7" stroke-linejoin="round"/>
+                <!-- ไส้ดินสอสีเข้ม -->
+                <polygon points="-7,78 7,78 0,94" fill="#1e3a5f"/>
+            </g>
+        </svg>`;
+
+        function setupAppIconsAndPWA() {
+            const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(APP_ICON_SVG);
+
+            // ฟังก์ชันอัปเดตทั้ง <img> ในหน้าเว็บและ <link> สำหรับ Add to Home Screen
+            const applyIconUrl = (pngDataUrl) => {
+                const splashImg = document.getElementById('splash-app-icon');
+                const headerImg = document.getElementById('header-app-icon');
+                if (splashImg) splashImg.src = pngDataUrl;
+                if (headerImg) headerImg.src = pngDataUrl;
+
+                const favLink = document.getElementById('favicon-link');
+                const appleLink = document.getElementById('apple-icon-link');
+                if (favLink) favLink.href = pngDataUrl;
+                if (appleLink) appleLink.href = pngDataUrl;
+
+                // สร้าง Web App Manifest แบบ Dynamic เพื่อรองรับ Add to Home Screen เต็มรูปแบบ
+                const manifestObj = {
+                    name: 'StudyMate - จดการบ้าน & ตารางเรียน',
+                    short_name: 'StudyMate',
+                    description: 'แอปจดการบ้านปฏิทินและตารางเรียนประจำสัปดาห์',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#5ca7e8',
+                    theme_color: '#5393e6',
+                    icons: [
+                        { src: pngDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestLink = document.getElementById('manifest-link');
+                if (manifestLink) {
+                    manifestLink.href = URL.createObjectURL(manifestBlob);
+                }
+            };
+
+            // แปลง SVG เป็น PNG 512x512 ผ่าน Canvas (iOS Safari และ Android รองรับ PNG ใน apple-touch-icon ได้ 100%)
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, 512, 512);
+                const pngDataUrl = canvas.toDataURL('image/png');
+
+                // ตรวจสอบว่ามีไฟล์ icon.png จริงวางคู่กับไฟล์ HTML หรือไม่ (เช่นบน GitHub Pages / Vercel)
+                const probe = new Image();
+                probe.onload = () => {
+                    // ถ้ามีไฟล์ icon.png จริง ให้ใช้ URL จริง (เสถียรที่สุดบน iOS/Android)
+                    const realIconUrl = new URL('icon.png', window.location.href).href;
+                    applyIconUrl(realIconUrl);
+                };
+                probe.onerror = () => {
+                    // ถ้ายังไม่มีไฟล์ icon.png (เช่นเปิดไฟล์ HTML เดี่ยวๆ ในเครื่อง) ให้ใช้ภาพ PNG ที่สร้างจาก Canvas ทันที
+                    applyIconUrl(pngDataUrl);
+                };
+                probe.src = 'icon.png';
+            };
+            img.src = svgDataUrl;
+        }
+
+        // เรียกทำงานทันทีที่โหลดสคริปต์
+        setupAppIconsAndPWA();
+
         // =========================================================================
         // 1. ข้อมูลรายวิชาทั้ง 9 วิชา และสีประจำวิชา (ดึงจากตารางเรียนในรูปภาพ)
         // =========================================================================
