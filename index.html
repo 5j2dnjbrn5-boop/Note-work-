@@ -105,22 +105,56 @@
                     </div>
                 </div>
 
-                <!-- ปุ่มเพิ่มการบ้านด่วน (แสดงบนมือถือ) -->
-                <button onclick="openAddModal()" class="sm:hidden flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-medium px-3.5 py-2 rounded-xl shadow-sm transition">
-                    <i class="ph-bold ph-plus"></i> จดการบ้าน
-                </button>
+                <!-- กลุ่มปุ่มด้านขวาบนมือถือ: Google Login + เพิ่มการบ้าน -->
+                <div class="flex items-center gap-2 sm:hidden">
+                    <!-- ปุ่ม Google Login (Mobile) -->
+                    <div id="auth-container-mobile" class="relative">
+                        <button onclick="handleGoogleLogin()" class="flex items-center gap-1.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-200 text-xs font-semibold px-2.5 py-2 rounded-xl shadow-sm transition" title="เข้าสู่ระบบด้วย Google">
+                            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
+                                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                            </svg>
+                            <span>เข้าสู่ระบบ</span>
+                        </button>
+                    </div>
+
+                    <!-- ปุ่มเพิ่มการบ้านด่วน (แสดงบนมือถือ) -->
+                    <button onclick="openAddModal()" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-medium px-3 py-2 rounded-xl shadow-sm transition">
+                        <i class="ph-bold ph-plus"></i> จดการบ้าน
+                    </button>
+                </div>
             </div>
 
-            <!-- แถบสลับหน้าหลัก (Navigation Tabs) -->
-            <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-2xl border border-slate-200/60">
-                <button id="tab-schedule" onclick="switchTab('schedule')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all bg-white text-indigo-600 shadow-sm">
-                    <i class="ph-duotone ph-clock-afternoon text-lg"></i>
-                    <span>ตารางเรียน</span>
-                </button>
-                <button id="tab-calendar" onclick="switchTab('calendar')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
-                    <i class="ph-duotone ph-calendar-blank text-lg"></i>
-                    <span>ปฏิทินการบ้าน</span>
-                </button>
+            <!-- แถบสลับหน้าหลัก + ปุ่ม Google Login (Desktop) -->
+            <div class="flex items-center justify-between sm:justify-end gap-2.5">
+                <div class="flex-1 sm:flex-none flex items-center gap-2 bg-slate-100 p-1 rounded-2xl border border-slate-200/60">
+                    <button id="tab-schedule" onclick="switchTab('schedule')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all bg-white text-indigo-600 shadow-sm">
+                        <i class="ph-duotone ph-clock-afternoon text-lg"></i>
+                        <span>ตารางเรียน</span>
+                    </button>
+                    <button id="tab-calendar" onclick="switchTab('calendar')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                        <i class="ph-duotone ph-calendar-blank text-lg"></i>
+                        <span>ปฏิทินการบ้าน</span>
+                    </button>
+                </div>
+
+                <!-- ปุ่ม Google Login / โปรไฟล์ผู้ใช้ (Desktop) -->
+                <div id="auth-container-desktop" class="hidden sm:block relative">
+                    <button onclick="handleGoogleLogin()" class="flex items-center gap-2 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-2.5 rounded-2xl shadow-sm transition">
+                        <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                        </svg>
+                        <div class="text-left leading-tight">
+                            <span class="block text-slate-800">เข้าสู่ระบบด้วย Google</span>
+                            <span class="block text-[10px] font-normal text-slate-400">โหมดออฟไลน์ (เก็บในเครื่อง)</span>
+                        </div>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -341,29 +375,29 @@
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">3. รายละเอียดงาน <span class="text-rose-500">*</span></label>
                     <textarea id="hw-title" rows="2" required placeholder="เช่น ทำแบบฝึกหัดบทที่ 3 ข้อ 1-10..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 transition"></textarea>
                     <!-- ตัวช่วยข้อความด่วน -->
-                    <div class="flex flex-wrap gap-1.5 mt-1.5">
-                        <button type="button" onclick="appendQuickText('ทำแบบฝึกหัด ')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">+ แบบฝึกหัด</button>
-                        <button type="button" onclick="appendQuickText('ทำรายงาน/สไลด์ ')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">+ รายงาน</button>
-                        <button type="button" onclick="appendQuickText('สอบย่อย (Quiz) ')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">+ สอบย่อย</button>
-                        <button type="button" onclick="appendQuickText('ส่งไฟล์ในระบบ ')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">+ ส่งไฟล์</button>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" onclick="appendQuickText('ทำแบบฝึกหัด ')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">+ แบบฝึกหัด</button>
+                        <button type="button" onclick="appendQuickText('ทำสไลด์นำเสนอ ')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">+ นำเสนอ</button>
+                        <button type="button" onclick="appendQuickText('อ่านทบทวนสอบย่อย ')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">+ สอบย่อย</button>
+                        <button type="button" onclick="appendQuickText('ส่งรายงานกลุ่ม ')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">+ รายงานกลุ่ม</button>
                     </div>
                 </div>
 
-                <!-- 4. ส่วนแนบเพิ่มเติมแบบย่อ-ขยายได้ (Collapsible Accordion) -->
-                <div class="rounded-2xl border border-slate-200/90 bg-slate-50/60 overflow-hidden">
-                    <button type="button" onclick="toggleAttachmentsPanel()" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-100/80 transition">
+                <!-- 4. ส่วนแนบเพิ่มเติม (ย่อเก็บได้เพื่อความสะอาดตา) -->
+                <div class="rounded-2xl border border-slate-200/90 bg-slate-50/70 overflow-hidden">
+                    <button type="button" onclick="toggleAttachmentsPanel()" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-slate-100/80 transition">
                         <div class="flex items-center gap-2">
                             <i class="ph-bold ph-paperclip text-indigo-600 text-base"></i>
-                            <span class="text-xs sm:text-sm font-semibold text-slate-700">แนบเพิ่มเติม (ลิงก์ / รูปภาพ / ไฟล์)</span>
-                            <span id="attachment-count-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0</span>
+                            <span class="text-xs font-bold text-slate-700">แนบเพิ่มเติม (ลิงก์ / รูปภาพ / ไฟล์)</span>
+                            <span id="attachment-count-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">0</span>
                         </div>
                         <i id="attachment-chevron" class="ph-bold ph-caret-down text-slate-400 transition-transform duration-200"></i>
                     </button>
 
-                    <!-- เนื้อหาที่ย่อ/ขยายได้ -->
-                    <div id="attachments-collapsible-body" class="hidden px-4 pb-4 pt-2 border-t border-slate-200/70 space-y-3 bg-white">
-                        <!-- แท็บย่อยสำหรับเลือกประเภทการแนบ -->
-                        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <!-- เนื้อหาแนบเพิ่มเติมที่พับเปิด-ปิดได้ -->
+                    <div id="attachments-collapsible-body" class="hidden p-3 pt-1 border-t border-slate-200/70 bg-white space-y-3">
+                        <!-- แท็บย่อยสลับประเภทสิ่งที่แนบ -->
+                        <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
                             <button type="button" id="att-tab-link" onclick="switchAttachmentTab('link')" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition flex items-center justify-center gap-1">
                                 <i class="ph-bold ph-link"></i> ลิงก์
                             </button>
@@ -371,122 +405,122 @@
                                 <i class="ph-bold ph-image"></i> รูปภาพ
                             </button>
                             <button type="button" id="att-tab-file" onclick="switchAttachmentTab('file')" class="py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
-                                <i class="ph-bold ph-file-text"></i> ไฟล์
+                                <i class="ph-bold ph-file-arrow-up"></i> ไฟล์
                             </button>
                         </div>
 
-                        <!-- ช่องใส่ลิงก์ -->
-                        <div id="att-panel-link" class="flex gap-2">
-                            <input type="url" id="hw-link-input" placeholder="วางลิงก์ https://... ที่นี่" class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm focus:bg-white focus:border-indigo-500 focus:outline-none">
-                            <button type="button" onclick="addTempLink()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition whitespace-nowrap">
-                                + เพิ่ม
-                            </button>
+                        <!-- แท็บ 1: เพิ่มลิงก์ -->
+                        <div id="att-panel-link" class="space-y-2">
+                            <div class="flex gap-1.5">
+                                <input type="url" id="hw-link-input" placeholder="วางลิงก์ https://..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+                                <button type="button" onclick="addTempLink()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex-shrink-0">
+                                    + เพิ่ม
+                                </button>
+                            </div>
                         </div>
 
-                        <!-- ช่องอัปโหลดรูปภาพ -->
+                        <!-- แท็บ 2: เพิ่มรูปภาพ -->
                         <div id="att-panel-image" class="hidden">
-                            <label class="flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-dashed border-sky-300 bg-sky-50/50 hover:bg-sky-50 cursor-pointer transition">
-                                <i class="ph-duotone ph-image text-xl text-sky-600"></i>
-                                <span class="text-xs font-bold text-sky-800">เลือกรูปภาพโจทย์ / งาน (เลือกได้หลายรูป)</span>
-                                <input type="file" id="hw-image-input" accept="image/*" multiple onchange="handleImageUpload(event)" class="hidden">
+                            <label class="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-dashed border-sky-200 bg-sky-50/40 hover:bg-sky-50 cursor-pointer transition text-center">
+                                <i class="ph-duotone ph-image text-2xl text-sky-600 mb-1"></i>
+                                <span class="text-xs font-semibold text-sky-800">คลิกเลือกรูปภาพโจทย์ / สไลด์</span>
+                                <span class="text-[10px] text-slate-400">รองรับหลายรูป (ย่อขนาดอัตโนมัติ)</span>
+                                <input type="file" accept="image/*" multiple onchange="handleImageUpload(event)" class="hidden">
                             </label>
                         </div>
 
-                        <!-- ช่องอัปโหลดไฟล์เอกสาร -->
+                        <!-- แท็บ 3: เพิ่มไฟล์เอกสาร -->
                         <div id="att-panel-file" class="hidden">
-                            <label class="flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-dashed border-amber-300 bg-amber-50/50 hover:bg-amber-50 cursor-pointer transition">
-                                <i class="ph-duotone ph-file-pdf text-xl text-amber-600"></i>
-                                <span class="text-xs font-bold text-amber-800">เลือกไฟล์เอกสาร PDF / Word / ZIP</span>
-                                <input type="file" id="hw-file-input" multiple onchange="handleFileUpload(event)" class="hidden">
+                            <label class="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-dashed border-amber-200 bg-amber-50/40 hover:bg-amber-50 cursor-pointer transition text-center">
+                                <i class="ph-duotone ph-file-arrow-up text-2xl text-amber-600 mb-1"></i>
+                                <span class="text-xs font-semibold text-amber-800">คลิกเลือกไฟล์ PDF, Word, Excel ฯลฯ</span>
+                                <span class="text-[10px] text-slate-400">บันทึกเก็บในเครื่องเปิดดูได้ตลอด</span>
+                                <input type="file" multiple onchange="handleFileUpload(event)" class="hidden">
                             </label>
                         </div>
 
-                        <!-- รายการสิ่งที่แนบไว้ทั้งหมด (แสดงรวมกันแบบกะทัดรัด) -->
+                        <!-- แสดงรายการสิ่งที่แนบแล้วทั้งหมดรวมกันด้านล่าง -->
                         <div id="temp-links-list" class="space-y-1.5"></div>
                         <div id="temp-images-preview" class="grid grid-cols-4 gap-2"></div>
                         <div id="temp-files-preview" class="space-y-1.5"></div>
                     </div>
                 </div>
 
-                <!-- ปุ่มบันทึก -->
-                <div class="pt-1 flex items-center gap-2.5">
-                    <button type="button" onclick="closeAddModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                <!-- ปุ่มบันทึก / ยกเลิก -->
+                <div class="pt-2 flex items-center gap-2.5">
+                    <button type="button" onclick="closeAddModal()" class="flex-1 py-2.5 px-4 rounded-2xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 transition">
                         ยกเลิก
                     </button>
-                    <button type="submit" id="btn-save-hw" class="flex-1 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-200 transition flex items-center justify-center gap-1.5">
-                        <i class="ph-bold ph-check"></i> <span id="btn-save-hw-text">บันทึกการบ้าน</span>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-200 transition flex items-center justify-center gap-1.5">
+                        <i class="ph-bold ph-check-circle text-base"></i>
+                        <span id="btn-save-hw-text">บันทึกการบ้าน</span>
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ==================== MODAL 2: หน้าต่างดูรายละเอียดการบ้าน (ซ่อนปุ่มแก้ไข/ลบไว้ในเมนู ⋮) ==================== -->
-    <div id="detail-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity overflow-y-auto">
+    <!-- ==================== MODAL 2: ดูรายละเอียดการบ้าน (คลิกที่งานในปฏิทิน) ==================== -->
+    <div id="detail-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-sm transition-opacity overflow-y-auto">
         <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl border border-slate-100 overflow-hidden my-auto">
-            <!-- แถบสีด้านบนตามวิชา -->
+            <!-- หัว Modal สีตามวิชา + ซ่อนปุ่มแก้ไข/ลบในเมนู ⋮ -->
             <div id="detail-header-bar" class="px-5 py-4 bg-indigo-600 text-white flex items-center justify-between">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span id="detail-subject-code" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/20 backdrop-blur-sm whitespace-nowrap">MAE67-112</span>
-                    <span id="detail-due-date" class="text-xs font-medium text-white/90 truncate">ส่ง 27 พ.ย. 2569</span>
+                <div>
+                    <span id="detail-subject-code" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-white/20">MAE67-112</span>
+                    <p id="detail-due-date" class="text-xs opacity-90 mt-1">ส่ง: วันพฤหัสบดีที่ 3 ธันวาคม 2569</p>
                 </div>
-
-                <!-- กลุ่มปุ่มด้านขวา: เมนูจุดสามจุด (ซ่อนแก้ไข/ลบ) + ปุ่มปิด -->
                 <div class="flex items-center gap-1.5 relative">
-                    <button id="detail-more-btn" onclick="toggleDetailMenu(event)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="ตัวเลือกเพิ่มเติม">
+                    <!-- ปุ่มเมนู 3 จุด ซ่อนปุ่มแก้ไขและลบ -->
+                    <button onclick="toggleDetailMenu(event)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="ตัวเลือกเพิ่มเติม">
                         <i class="ph-bold ph-dots-three-vertical text-lg"></i>
                     </button>
-                    <!-- เมนู Dropdown ที่ซ่อนไว้ -->
-                    <div id="detail-dropdown-menu" class="hidden absolute right-9 top-9 w-40 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 z-50 text-slate-700 overflow-hidden">
-                        <button id="detail-edit-btn" class="w-full px-4 py-2.5 text-left text-xs sm:text-sm font-semibold hover:bg-indigo-50 hover:text-indigo-600 flex items-center gap-2.5 transition">
-                            <i class="ph-bold ph-pencil-simple text-indigo-600 text-base"></i> แก้ไขข้อมูล
+                    <div id="detail-dropdown-menu" onclick="event.stopPropagation()" class="hidden absolute right-9 top-9 w-40 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 z-50 text-slate-700">
+                        <button id="detail-edit-btn" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-indigo-50 hover:text-indigo-600 flex items-center gap-2 transition">
+                            <i class="ph-bold ph-pencil-simple text-indigo-600"></i> แก้ไขข้อมูล
                         </button>
-                        <div class="border-t border-slate-100 my-0.5"></div>
-                        <button id="detail-delete-btn" class="w-full px-4 py-2.5 text-left text-xs sm:text-sm font-semibold hover:bg-rose-50 text-rose-600 flex items-center gap-2.5 transition">
-                            <i class="ph-bold ph-trash text-base"></i> ลบงานนี้
+                        <button id="detail-delete-btn" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-rose-50 text-rose-600 flex items-center gap-2 transition">
+                            <i class="ph-bold ph-trash"></i> ลบการบ้านนี้
                         </button>
                     </div>
 
-                    <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="ปิดหน้าต่าง">
+                    <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
                         <i class="ph-bold ph-x"></i>
                     </button>
                 </div>
             </div>
 
-            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-                <!-- ชื่อวิชาและรายละเอียดงาน -->
+            <!-- เนื้อหารายละเอียด -->
+            <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
                 <div>
-                    <p id="detail-subject-name" class="text-xs font-bold text-slate-500 mb-1">แคลคูลัสขั้นกลาง</p>
-                    <h3 id="detail-title" class="text-lg sm:text-xl font-bold text-slate-800 leading-snug whitespace-pre-line">
-                        รายละเอียดการบ้าน
-                    </h3>
+                    <p id="detail-subject-name" class="text-xs font-bold text-slate-500 mb-1">ชื่อวิชา</p>
+                    <h4 id="detail-title" class="text-base sm:text-lg font-bold text-slate-800 whitespace-pre-line leading-relaxed">รายละเอียดการบ้าน</h4>
                 </div>
 
                 <!-- ส่วนแสดงลิงก์ที่แนบ -->
                 <div id="detail-links-section" class="hidden space-y-2">
-                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                         <i class="ph-bold ph-link text-indigo-600"></i> ลิงก์ที่แนบไว้
-                    </h4>
+                    </p>
                     <div id="detail-links-list" class="space-y-2"></div>
                 </div>
 
                 <!-- ส่วนแสดงรูปภาพที่แนบ -->
                 <div id="detail-images-section" class="hidden space-y-2">
-                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="ph-bold ph-image text-sky-600"></i> รูปภาพประกอบ (คลิกที่รูปเพื่อขยาย)
-                    </h4>
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="ph-bold ph-image text-sky-600"></i> รูปภาพประกอบ (คลิกเพื่อขยาย)
+                    </p>
                     <div id="detail-images-grid" class="grid grid-cols-2 gap-2.5"></div>
                 </div>
 
                 <!-- ส่วนแสดงไฟล์เอกสารที่แนบ -->
                 <div id="detail-files-section" class="hidden space-y-2">
-                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="ph-bold ph-file-arrow-down text-amber-600"></i> ไฟล์เอกสารแนบ
-                    </h4>
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="ph-bold ph-file-text text-amber-600"></i> ไฟล์เอกสารที่แนบไว้
+                    </p>
                     <div id="detail-files-list" class="space-y-2"></div>
                 </div>
 
-                <!-- ปุ่มติ๊กสถานะเสร็จแล้วด้านล่าง (สะอาดตา ไม่มีปุ่มลบเกะกะ) -->
+                <!-- ปุ่มติ๊กเสร็จ -->
                 <div class="pt-3 border-t border-slate-100">
                     <button id="detail-toggle-btn" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2">
                         <i class="ph-bold ph-check-circle text-lg"></i> ทำเสร็จแล้ว
@@ -496,148 +530,154 @@
         </div>
     </div>
 
-    <!-- ==================== LIGHTBOX: ดูรูปภาพขยายเต็มจอ ==================== -->
+    <!-- ==================== MODAL 3: ขยายดูรูปภาพเต็มจอ (LIGHTBOX) ==================== -->
     <div id="image-lightbox" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-        <button onclick="closeLightbox()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center text-xl transition">
+        <button onclick="closeLightbox()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl transition">
             <i class="ph-bold ph-x"></i>
         </button>
-        <img id="lightbox-img" src="" alt="ขยายรูปภาพ" class="max-w-full max-h-[90vh] rounded-2xl shadow-2xl object-contain" onclick="event.stopPropagation()">
+        <img id="lightbox-img" src="" alt="Preview" onclick="event.stopPropagation()" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain">
     </div>
 
-    <!-- ==================== TOAST NOTIFICATION (แจ้งเตือนมุมล่าง) ==================== -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-sm font-medium px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
-        <i id="toast-icon" class="ph-fill ph-check-circle text-emerald-400 text-lg"></i>
-        <span id="toast-message">บันทึกข้อมูลเรียบร้อย</span>
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+        <div class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2">
+            <i id="toast-icon" class="ph-fill ph-check-circle text-emerald-400 text-lg"></i>
+            <span id="toast-message">บันทึกข้อมูลเรียบร้อย</span>
+        </div>
     </div>
 
     <script>
         // =========================================================================
-        // 0. สร้างไอคอนแอปความละเอียดสูง (ตามแบบรูปภาพ) + ระบบ PWA ADD TO HOME SCREEN
+        // 1. ข้อมูลรายวิชาและตารางเรียน (SUBJECTS & CLASS SCHEDULE)
         // =========================================================================
-        const APP_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-            <defs>
-                <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#7cd1f9"/>
-                    <stop offset="50%" stop-color="#5ca7e8"/>
-                    <stop offset="100%" stop-color="#4878cf"/>
-                </linearGradient>
-                <linearGradient id="flaskLiquid" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#60b5f7"/>
-                    <stop offset="100%" stop-color="#2a6fd1"/>
-                </linearGradient>
-            </defs>
-            <!-- พื้นหลังไล่เฉดสีฟ้าสี่เหลี่ยมจัตุรัสเต็มพื้นที่ -->
-            <rect width="512" height="512" fill="url(#bgGrad)"/>
-            
-            <!-- ประกายดาวและสัญลักษณ์อะตอมตกแต่ง -->
-            <g stroke="#ffffff" stroke-width="3.5" fill="none" opacity="0.8">
-                <ellipse cx="135" cy="405" rx="34" ry="13" transform="rotate(-30 135 405)"/>
-                <ellipse cx="135" cy="405" rx="34" ry="13" transform="rotate(30 135 405)"/>
-                <ellipse cx="135" cy="405" rx="34" ry="13" transform="rotate(90 135 405)"/>
-                <circle cx="135" cy="405" r="4" fill="#ffffff"/>
-                
-                <ellipse cx="92" cy="185" rx="22" ry="8" transform="rotate(-25 92 185)"/>
-                <ellipse cx="92" cy="185" rx="22" ry="8" transform="rotate(35 92 185)"/>
-                <circle cx="92" cy="185" r="3" fill="#ffffff"/>
-            </g>
-            <circle cx="115" cy="215" r="5" fill="#fde047" opacity="0.9"/>
-            <circle cx="72" cy="230" r="4" fill="#ffffff" opacity="0.85"/>
-            <path d="M78 320 L82 330 L92 334 L82 338 L78 348 L74 338 L64 334 L74 330 Z" fill="#fef08a" opacity="0.9"/>
+        const SUBJECTS = [
+            { code: 'GEN68-126', name: 'การสื่อสารภาษาอังกฤษสำหรับผู้ใช้อย่างอิสระ', shortName: 'การสื่อสารอังกฤษฯ', group: '64', bg: 'bg-sky-50', text: 'text-sky-800', border: 'border-sky-200', badge: 'bg-sky-600 text-white', dot: 'bg-sky-500' },
+            { code: 'EDU67-113', name: 'จิตวิทยาสำหรับครู', shortName: 'จิตวิทยาสำหรับครู', group: '14', bg: 'bg-purple-50', text: 'text-purple-800', border: 'border-purple-200', badge: 'bg-purple-600 text-white', dot: 'bg-purple-500' },
+            { code: 'MAE67-112', name: 'แคลคูลัสขั้นกลาง', shortName: 'แคลคูลัสขั้นกลาง', group: '4', bg: 'bg-indigo-50', text: 'text-indigo-800', border: 'border-indigo-200', badge: 'bg-indigo-600 text-white', dot: 'bg-indigo-500' },
+            { code: 'MAE67-131', name: 'ทฤษฎีความน่าจะเป็นเบื้องต้น', shortName: 'ความน่าจะเป็นฯ', group: '1', bg: 'bg-rose-50', text: 'text-rose-800', border: 'border-rose-200', badge: 'bg-rose-600 text-white', dot: 'bg-rose-500' },
+            { code: 'GEN67-111', name: 'ภาษาไทยเพื่อการนำเสนอ', shortName: 'ภาษาไทยนำเสนอ', group: '11', bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-200', badge: 'bg-amber-600 text-white', dot: 'bg-amber-500' },
+            { code: 'INF67-171', name: 'เทคโนโลยีสารสนเทศในยุคดิจิทัล', shortName: 'ไอทีในยุคดิจิทัล', group: '15', bg: 'bg-cyan-50', text: 'text-cyan-800', border: 'border-cyan-200', badge: 'bg-cyan-600 text-white', dot: 'bg-cyan-500' },
+            { code: 'GEN67-122', name: 'ภาษาอังกฤษการฟัง-พูดสำหรับผู้ใช้ภาษาระดับต้น', shortName: 'อังกฤษฟัง-พูดฯ', group: '1', bg: 'bg-teal-50', text: 'text-teal-800', border: 'border-teal-200', badge: 'bg-teal-600 text-white', dot: 'bg-teal-500' },
+            { code: 'MAE67-151', name: 'หลักคณิตศาสตร์', shortName: 'หลักคณิตศาสตร์', group: '1', bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', badge: 'bg-emerald-600 text-white', dot: 'bg-emerald-500' },
+            { code: 'CSP67-163', name: 'การฝึกด้วยน้ำหนัก', shortName: 'การฝึกด้วยน้ำหนัก', group: '6', bg: 'bg-orange-50', text: 'text-orange-800', border: 'border-orange-200', badge: 'bg-orange-600 text-white', dot: 'bg-orange-500' }
+        ];
 
-            <!-- ขวดทดลองวิทยาศาสตร์ด้านซ้าย -->
-            <g transform="translate(-14, 15) rotate(-14 115 300)">
-                <path d="M100 225 L126 225 L126 265 L154 328 C158 337 151 347 141 347 L85 347 C75 347 68 337 72 328 L100 265 Z" fill="#e0f2fe" stroke="#1e3a5f" stroke-width="8" stroke-linejoin="round"/>
-                <path d="M93 292 L133 292 L149 327 C151 333 147 340 140 340 L86 340 C79 340 75 333 77 327 Z" fill="url(#flaskLiquid)"/>
-                <rect x="94" y="217" width="38" height="10" rx="5" fill="#bae6fd" stroke="#1e3a5f" stroke-width="7"/>
-                <circle cx="106" cy="316" r="4.5" fill="#bae6fd"/>
-                <circle cx="122" cy="325" r="3.5" fill="#bae6fd"/>
-                <circle cx="114" cy="302" r="3" fill="#ffffff"/>
-            </g>
+        const CLASS_SCHEDULE = [
+            { day: 'จันทร์', time: '8:00-10:00', startHour: 8, duration: 2, room: 'NG1204', code: 'GEN68-126', group: '64' },
+            { day: 'จันทร์', time: '10:00-12:00', startHour: 10, duration: 2, room: 'AD1305', code: 'EDU67-113', group: '14' },
+            { day: 'จันทร์', time: '13:00-15:00', startHour: 13, duration: 2, room: 'NG1404', code: 'MAE67-112', group: '4' },
+            { day: 'จันทร์', time: '15:00-17:00', startHour: 15, duration: 2, room: 'NG1205', code: 'MAE67-131', group: '1' },
+            { day: 'อังคาร', time: '8:00-10:00', startHour: 8, duration: 2, room: 'AD1105', code: 'GEN67-111', group: '11' },
+            { day: 'อังคาร', time: '10:00-12:00', startHour: 10, duration: 2, room: 'AD1311', code: 'INF67-171', group: '15' },
+            { day: 'อังคาร', time: '15:00-18:00', startHour: 15, duration: 3, room: 'NG1102', code: 'GEN67-122', group: '1' },
+            { day: 'พุธ', time: '8:00-10:00', startHour: 8, duration: 2, room: 'ST407', code: 'MAE67-151', group: '1' },
+            { day: 'พุธ', time: '10:00-12:00', startHour: 10, duration: 2, room: 'NG1405', code: 'EDU67-113', group: '14' },
+            { day: 'พฤหัสบดี', time: '8:00-10:00', startHour: 8, duration: 2, room: 'NG1205', code: 'MAE67-131', group: '1' },
+            { day: 'พฤหัสบดี', time: '13:00-15:00', startHour: 13, duration: 2, room: 'อ.วิทยาศาสตร์การกีฬา', code: 'CSP67-163', group: '6' },
+            { day: 'ศุกร์', time: '8:00-10:00', startHour: 8, duration: 2, room: 'ST411', code: 'MAE67-151', group: '1' },
+            { day: 'ศุกร์', time: '13:00-14:00', startHour: 13, duration: 1, room: 'NG1404', code: 'MAE67-112', group: '4' },
+            { day: 'ศุกร์', time: '15:00-17:00', startHour: 15, duration: 2, room: 'NG1102', code: 'GEN67-122', group: '1' }
+        ];
 
-            <!-- สมุดโน้ตจดการบ้านตรงกลาง -->
-            <g transform="rotate(-11 260 256)">
-                <!-- ปกหลังและสันสมุด -->
-                <rect x="150" y="96" width="215" height="305" rx="26" fill="#3b82c4" stroke="#1e3a5f" stroke-width="9"/>
-                <!-- หน้ากระดาษด้านล่าง -->
-                <path d="M164 365 L355 365 C362 365 366 372 366 380 C366 390 358 396 346 396 L174 396 C160 396 152 386 152 375 Z" fill="#e2e8f0" stroke="#1e3a5f" stroke-width="8"/>
-                <line x1="175" y1="378" x2="348" y2="378" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
-                <!-- หน้ากระดาษหลักสีขาว -->
-                <rect x="172" y="96" width="194" height="274" rx="20" fill="#ffffff" stroke="#1e3a5f" stroke-width="9"/>
-                <!-- แถบสันปกสีฟ้าอ่อนด้านซ้าย -->
-                <path d="M172 116 C172 104 180 96 192 96 L196 96 L196 370 L186 370 C176 370 172 362 172 350 Z" fill="#7dd3fc" stroke="#1e3a5f" stroke-width="8"/>
-                
-                <!-- ที่คั่นหนังสือสีแดงด้านบนขวา -->
-                <path d="M302 92 L334 92 L334 156 L318 142 L302 156 Z" fill="#f87171" stroke="#1e3a5f" stroke-width="7" stroke-linejoin="round"/>
+        const THAI_DAYS_FULL = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+        const THAI_MONTHS = [
+            'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+        ];
 
-                <!-- ช่องเช็กลิสต์และเส้นบรรทัด -->
-                <rect x="214" y="132" width="16" height="16" rx="4" fill="none" stroke="#94a3b8" stroke-width="4"/>
-                <line x1="242" y1="140" x2="288" y2="140" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
-                
-                <rect x="214" y="162" width="16" height="16" rx="4" fill="none" stroke="#94a3b8" stroke-width="4"/>
-                <line x1="242" y1="170" x2="312" y2="170" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+        // =========================================================================
+        // 2. ตัวแปรสถานะของแอปพลิเคชัน (APP STATE)
+        // =========================================================================
+        const TODAY_OBJ = new Date();
+        const TODAY_STR = `${TODAY_OBJ.getFullYear()}-${String(TODAY_OBJ.getMonth() + 1).padStart(2, '0')}-${String(TODAY_OBJ.getDate()).padStart(2, '0')}`;
 
-                <rect x="214" y="192" width="16" height="16" rx="4" fill="none" stroke="#94a3b8" stroke-width="4"/>
-                <line x1="242" y1="200" x2="296" y2="200" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+        let currentYear = TODAY_OBJ.getFullYear();
+        let currentMonth = TODAY_OBJ.getMonth();
+        let selectedDateStr = TODAY_STR;
 
-                <!-- เครื่องหมายถูก + ข้อความ "การบ้าน" -->
-                <path d="M206 254 L216 266 L236 238" fill="none" stroke="#1e3a5f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-                <text x="244" y="264" font-family="'Prompt', 'Sarabun', sans-serif" font-size="31" font-weight="700" fill="#1e3a5f">การบ้าน</text>
-            </g>
+        let homeworks = [];
+        let currentScheduleMode = 'grid';
+        let currentScheduleFilter = 'ALL';
 
-            <!-- ดินสอสีเหลืองวางพาดด้านขวา -->
-            <g transform="translate(362, 272) rotate(36)">
-                <!-- ยางลบสีชมพู -->
-                <rect x="-18" y="-115" width="36" height="26" rx="8" fill="#fca5a5" stroke="#1e3a5f" stroke-width="7"/>
-                <!-- ปลอกเหล็ก -->
-                <rect x="-18" y="-94" width="36" height="16" fill="#e2e8f0" stroke="#1e3a5f" stroke-width="7"/>
-                <!-- ตัวแท่งดินสอสีเหลือง -->
-                <rect x="-18" y="-78" width="36" height="132" fill="#fbbf24" stroke="#1e3a5f" stroke-width="7"/>
-                <line x1="-6" y1="-75" x2="-6" y2="50" stroke="#f59e0b" stroke-width="4"/>
-                <line x1="6" y1="-75" x2="6" y2="50" stroke="#fde68a" stroke-width="4"/>
-                <!-- ปลายไม้ดินสอ -->
-                <polygon points="-18,54 18,54 0,94" fill="#fde68a" stroke="#1e3a5f" stroke-width="7" stroke-linejoin="round"/>
-                <!-- ไส้ดินสอสีเข้ม -->
-                <polygon points="-7,78 7,78 0,94" fill="#1e3a5f"/>
-            </g>
-        </svg>`;
+        let editingHomeworkId = null;
+        let isAttachmentsExpanded = false;
+        let tempLinks = [];
+        let tempImages = [];
+        let tempFiles = [];
 
-        function setupAppIconsAndPWA() {
-            const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(APP_ICON_SVG);
+        function getSubjectByCode(code) {
+            return SUBJECTS.find(s => s.code === code) || SUBJECTS[0];
+        }
 
-            // ฟังก์ชันอัปเดตทั้ง <img> ในหน้าเว็บและ <link> สำหรับ Add to Home Screen
-            const applyIconUrl = (pngDataUrl) => {
-                const splashImg = document.getElementById('splash-app-icon');
-                const headerImg = document.getElementById('header-app-icon');
-                if (splashImg) splashImg.src = pngDataUrl;
-                if (headerImg) headerImg.src = pngDataUrl;
+        function hideSplash() {
+            const splash = document.getElementById('splash-screen');
+            if (!splash) return;
+            splash.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                splash.style.display = 'none';
+            }, 500);
+        }
 
-                const favLink = document.getElementById('favicon-link');
-                const appleLink = document.getElementById('apple-icon-link');
-                if (favLink) favLink.href = pngDataUrl;
-                if (appleLink) appleLink.href = pngDataUrl;
+        function switchTab(tab) {
+            const viewSchedule = document.getElementById('view-schedule');
+            const viewCalendar = document.getElementById('view-calendar');
+            const tabSchedule = document.getElementById('tab-schedule');
+            const tabCalendar = document.getElementById('tab-calendar');
 
-                // สร้าง Web App Manifest แบบ Dynamic เพื่อรองรับ Add to Home Screen เต็มรูปแบบ
-                const manifestObj = {
-                    name: 'StudyMate - จดการบ้าน & ตารางเรียน',
-                    short_name: 'StudyMate',
-                    description: 'แอปจดการบ้านปฏิทินและตารางเรียนประจำสัปดาห์',
-                    start_url: window.location.href,
-                    display: 'standalone',
-                    background_color: '#5ca7e8',
-                    theme_color: '#5393e6',
-                    icons: [
-                        { src: pngDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-                        { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                    ]
-                };
-                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                const manifestLink = document.getElementById('manifest-link');
-                if (manifestLink) {
-                    manifestLink.href = URL.createObjectURL(manifestBlob);
-                }
-            };
+            if (tab === 'schedule') {
+                viewSchedule.classList.remove('hidden');
+                viewCalendar.classList.add('hidden');
+                tabSchedule.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all bg-white text-indigo-600 shadow-sm';
+                tabCalendar.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+            } else {
+                viewSchedule.classList.add('hidden');
+                viewCalendar.classList.remove('hidden');
+                tabCalendar.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all bg-white text-indigo-600 shadow-sm';
+                tabSchedule.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+                renderCalendar();
+                renderSelectedDayTasks();
+                renderUpcomingTasks();
+            }
+        }
 
-            // แปลง SVG เป็น PNG 512x512 ผ่าน Canvas (iOS Safari และ Android รองรับ PNG ใน apple-touch-icon ได้ 100%)
+        function setupAppIcons() {
+            const svgMarkup = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+                    <defs>
+                        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#60b8f8"/>
+                            <stop offset="100%" stop-color="#487ee0"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="512" height="512" fill="url(#bgGrad)"/>
+                    <g stroke="#1b365d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M135 125 C135 105 155 95 180 95 L345 95 C362 95 375 108 375 125 L375 375 C375 392 362 405 345 405 L180 405 C155 405 135 390 135 365 Z" fill="#85c8f2"/>
+                        <path d="M168 100 L355 100 C368 100 378 110 378 123 L378 360 C378 373 368 383 355 383 L168 383 Z" fill="#ffffff"/>
+                        <path d="M312 100 L348 100 L348 185 L330 168 L312 185 Z" fill="#ef5350"/>
+                        <rect x="195" y="140" width="22" height="22" rx="4" fill="#e0f2fe" stroke-width="6"/>
+                        <line x1="232" y1="151" x2="292" y2="151" stroke="#94a3b8" stroke-width="7"/>
+                        <rect x="195" y="182" width="22" height="22" rx="4" fill="#e0f2fe" stroke-width="6"/>
+                        <line x1="232" y1="193" x2="292" y2="193" stroke="#94a3b8" stroke-width="7"/>
+                        <rect x="195" y="224" width="22" height="22" rx="4" fill="#e0f2fe" stroke-width="6"/>
+                        <line x1="232" y1="235" x2="275" y2="235" stroke="#94a3b8" stroke-width="7"/>
+                        <path d="M188 308 L200 322 L222 292" fill="none" stroke="#1b365d" stroke-width="9"/>
+                    </g>
+                    <text x="232" y="320" font-family="Prompt, Sarabun, sans-serif" font-weight="700" font-size="36" fill="#1b365d">การบ้าน</text>
+                    <g transform="translate(390, 225) rotate(32)" stroke="#1b365d" stroke-width="9" stroke-linejoin="round">
+                        <rect x="-18" y="0" width="36" height="125" fill="#fbbf24"/>
+                        <rect x="-18" y="-22" width="36" height="22" rx="4" fill="#f87171"/>
+                        <rect x="-18" y="-4" width="36" height="12" fill="#e2e8f0"/>
+                        <polygon points="-18,125 18,125 0,162" fill="#fde68a"/>
+                        <polygon points="-6,149 6,149 0,162" fill="#1b365d"/>
+                    </g>
+                    <g transform="translate(105, 290)" stroke="#1b365d" stroke-width="8" stroke-linejoin="round">
+                        <path d="M-14 -55 L14 -55 L14 -20 L42 38 C46 46 40 55 30 55 L-30 55 C-40 55 -46 46 -42 38 L-14 -20 Z" fill="#e0f2fe" fill-opacity="0.85"/>
+                        <path d="M-28 12 L28 12 L38 35 C41 42 36 49 28 49 L-28 49 C-36 49 -41 42 -38 35 Z" fill="#38bdf8" stroke="none"/>
+                    </g>
+                </svg>
+            `;
+            const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+            const svgUrl = URL.createObjectURL(svgBlob);
             const img = new Image();
             img.onload = () => {
                 const canvas = document.createElement('canvas');
@@ -647,161 +687,73 @@
                 ctx.drawImage(img, 0, 0, 512, 512);
                 const pngDataUrl = canvas.toDataURL('image/png');
 
-                // ตรวจสอบว่ามีไฟล์ icon.png จริงวางคู่กับไฟล์ HTML หรือไม่ (เช่นบน GitHub Pages / Vercel)
-                const probe = new Image();
-                probe.onload = () => {
-                    // ถ้ามีไฟล์ icon.png จริง ให้ใช้ URL จริง (เสถียรที่สุดบน iOS/Android)
-                    const realIconUrl = new URL('icon.png', window.location.href).href;
-                    applyIconUrl(realIconUrl);
+                ['splash-app-icon', 'header-app-icon'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && el.src.endsWith('icon.png')) el.src = pngDataUrl;
+                });
+
+                const favicon = document.getElementById('favicon-link');
+                const appleIcon = document.getElementById('apple-icon-link');
+                if (favicon) favicon.href = pngDataUrl;
+                if (appleIcon) appleIcon.href = pngDataUrl;
+
+                const manifestObj = {
+                    name: 'StudyMate - จดการบ้าน & ตารางเรียน',
+                    short_name: 'StudyMate',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#5393e6',
+                    theme_color: '#5393e6',
+                    icons: [{ src: pngDataUrl, sizes: '512x512', type: 'image/png' }]
                 };
-                probe.onerror = () => {
-                    // ถ้ายังไม่มีไฟล์ icon.png (เช่นเปิดไฟล์ HTML เดี่ยวๆ ในเครื่อง) ให้ใช้ภาพ PNG ที่สร้างจาก Canvas ทันที
-                    applyIconUrl(pngDataUrl);
-                };
-                probe.src = 'icon.png';
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+                const manifestLink = document.getElementById('manifest-link');
+                if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+                URL.revokeObjectURL(svgUrl);
             };
-            img.src = svgDataUrl;
+            img.src = svgUrl;
         }
 
-        // เรียกทำงานทันทีที่โหลดสคริปต์
-        setupAppIconsAndPWA();
-
         // =========================================================================
-        // 1. ข้อมูลรายวิชาทั้ง 9 วิชา และสีประจำวิชา (ดึงจากตารางเรียนในรูปภาพ)
+        // 3. ระบบฐานข้อมูล LOCALSTORAGE + INDEXEDDB + CLOUD SYNC (ไม่หาย 100%)
         // =========================================================================
-        const SUBJECTS = [
-            {
-                code: 'GEN68-126',
-                name: 'การสื่อสารภาษาอังกฤษสำหรับผู้ใช้ภาษาอย่างอิสระ',
-                shortName: 'อังกฤษ (ผู้ใช้ภาษาอิสระ)',
-                group: '64',
-                bg: 'bg-sky-100',
-                text: 'text-sky-800',
-                border: 'border-sky-300',
-                dot: 'bg-sky-500',
-                badge: 'bg-sky-600 text-white'
-            },
-            {
-                code: 'EDU67-113',
-                name: 'จิตวิทยาสำหรับครู',
-                shortName: 'จิตวิทยาสำหรับครู',
-                group: '14',
-                bg: 'bg-amber-100',
-                text: 'text-amber-800',
-                border: 'border-amber-300',
-                dot: 'bg-amber-500',
-                badge: 'bg-amber-600 text-white'
-            },
-            {
-                code: 'MAE67-112',
-                name: 'แคลคูลัสขั้นกลาง',
-                shortName: 'แคลคูลัสขั้นกลาง',
-                group: '4',
-                bg: 'bg-rose-100',
-                text: 'text-rose-800',
-                border: 'border-rose-300',
-                dot: 'bg-rose-500',
-                badge: 'bg-rose-600 text-white'
-            },
-            {
-                code: 'MAE67-131',
-                name: 'ทฤษฎีความน่าจะเป็นเบื้องต้น',
-                shortName: 'ความน่าจะเป็นเบื้องต้น',
-                group: '1',
-                bg: 'bg-purple-100',
-                text: 'text-purple-800',
-                border: 'border-purple-300',
-                dot: 'bg-purple-500',
-                badge: 'bg-purple-600 text-white'
-            },
-            {
-                code: 'GEN67-111',
-                name: 'ภาษาไทยเพื่อการนำเสนอ',
-                shortName: 'ภาษาไทยเพื่อการนำเสนอ',
-                group: '11',
-                bg: 'bg-emerald-100',
-                text: 'text-emerald-800',
-                border: 'border-emerald-300',
-                dot: 'bg-emerald-500',
-                badge: 'bg-emerald-600 text-white'
-            },
-            {
-                code: 'INF67-171',
-                name: 'เทคโนโลยีสารสนเทศในยุคดิจิทัล',
-                shortName: 'เทคโนโลยีสารสนเทศฯ',
-                group: '15',
-                bg: 'bg-indigo-100',
-                text: 'text-indigo-800',
-                border: 'border-indigo-300',
-                dot: 'bg-indigo-500',
-                badge: 'bg-indigo-600 text-white'
-            },
-            {
-                code: 'GEN67-122',
-                name: 'ภาษาอังกฤษการฟัง-พูดสำหรับผู้ใช้ภาษาระดับต้น',
-                shortName: 'อังกฤษ ฟัง-พูด (ระดับต้น)',
-                group: '1',
-                bg: 'bg-pink-100',
-                text: 'text-pink-800',
-                border: 'border-pink-300',
-                dot: 'bg-pink-500',
-                badge: 'bg-pink-600 text-white'
-            },
-            {
-                code: 'MAE67-151',
-                name: 'หลักคณิตศาสตร์',
-                shortName: 'หลักคณิตศาสตร์',
-                group: '1',
-                bg: 'bg-teal-100',
-                text: 'text-teal-800',
-                border: 'border-teal-300',
-                dot: 'bg-teal-500',
-                badge: 'bg-teal-600 text-white'
-            },
-            {
-                code: 'CSP67-163',
-                name: 'การฝึกด้วยน้ำหนัก',
-                shortName: 'การฝึกด้วยน้ำหนัก',
-                group: '6',
-                bg: 'bg-orange-100',
-                text: 'text-orange-800',
-                border: 'border-orange-300',
-                dot: 'bg-orange-500',
-                badge: 'bg-orange-600 text-white'
-            }
-        ];
-
-        // =========================================================================
-        // 2. ข้อมูลตารางเรียนครบทั้ง 5 วัน (เพิ่ม startHour และ duration เพื่อวาด Grid)
-        // =========================================================================
-        const CLASS_SCHEDULE = [
-            // วันจันทร์
-            { day: 'จันทร์', startHour: 8, duration: 2, time: '08:00 - 10:00', room: 'NG1204', code: 'GEN68-126', group: '64' },
-            { day: 'จันทร์', startHour: 10, duration: 2, time: '10:00 - 12:00', room: 'AD1305', code: 'EDU67-113', group: '14' },
-            { day: 'จันทร์', startHour: 13, duration: 2, time: '13:00 - 15:00', room: 'NG1404', code: 'MAE67-112', group: '4' },
-            { day: 'จันทร์', startHour: 15, duration: 2, time: '15:00 - 17:00', room: 'NG1205', code: 'MAE67-131', group: '1' },
-            // วันอังคาร
-            { day: 'อังคาร', startHour: 8, duration: 2, time: '08:00 - 10:00', room: 'AD1105', code: 'GEN67-111', group: '11' },
-            { day: 'อังคาร', startHour: 10, duration: 2, time: '10:00 - 12:00', room: 'AD1311', code: 'INF67-171', group: '15' },
-            { day: 'อังคาร', startHour: 15, duration: 3, time: '15:00 - 18:00', room: 'NG1102', code: 'GEN67-122', group: '1' },
-            // วันพุธ
-            { day: 'พุธ', startHour: 8, duration: 2, time: '08:00 - 10:00', room: 'ST407', code: 'MAE67-151', group: '1' },
-            { day: 'พุธ', startHour: 10, duration: 2, time: '10:00 - 12:00', room: 'NG1405', code: 'EDU67-113', group: '14' },
-            // วันพฤหัสบดี
-            { day: 'พฤหัสบดี', startHour: 8, duration: 2, time: '08:00 - 10:00', room: 'NG1205', code: 'MAE67-131', group: '1' },
-            { day: 'พฤหัสบดี', startHour: 13, duration: 2, time: '13:00 - 15:00', room: 'อ.วิทยาศาสตร์การกีฬา', code: 'CSP67-163', group: '6' },
-            // วันศุกร์
-            { day: 'ศุกร์', startHour: 8, duration: 2, time: '08:00 - 10:00', room: 'ST411', code: 'MAE67-151', group: '1' },
-            { day: 'ศุกร์', startHour: 13, duration: 1, time: '13:00 - 14:00', room: 'NG1404', code: 'MAE67-112', group: '4' },
-            { day: 'ศุกร์', startHour: 15, duration: 2, time: '15:00 - 17:00', room: 'NG1102', code: 'GEN67-122', group: '1' }
-        ];
-
-        // =========================================================================
-        // 3. ระบบฐานข้อมูล INDEXEDDB (รองรับไฟล์ขนาดใหญ่ รูปภาพ และลิงก์)
-        // =========================================================================
+        const LS_HOMEWORKS_KEY = 'studymate_homeworks_v1';
         const DB_NAME = 'StudyMateDB_v2';
         const STORE_NAME = 'homeworks';
         let dbInstance = null;
+
+        // บันทึกลง localStorage เสมอเป็นชั้นสำรองหลัก (ไม่เก็บ Blob ไฟล์ใหญ่เพื่อไม่ให้เต็มโควต้า)
+        function saveHomeworksToLocalStorage(list) {
+            try {
+                const serializable = list.map(hw => ({
+                    id: hw.id,
+                    subjectCode: hw.subjectCode,
+                    title: hw.title,
+                    date: hw.date,
+                    completed: Boolean(hw.completed),
+                    updatedAt: hw.updatedAt || Date.now(),
+                    links: Array.isArray(hw.links) ? hw.links : [],
+                    images: Array.isArray(hw.images) ? hw.images : [],
+                    filesMeta: Array.isArray(hw.files)
+                        ? hw.files.map(f => ({ name: f.name, type: f.type, size: f.size }))
+                        : (Array.isArray(hw.filesMeta) ? hw.filesMeta : [])
+                }));
+                localStorage.setItem(LS_HOMEWORKS_KEY, JSON.stringify(serializable));
+            } catch (err) {
+                console.warn('localStorage quota warning:', err);
+            }
+        }
+
+        function loadHomeworksFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(LS_HOMEWORKS_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                return [];
+            }
+        }
 
         function initDatabase() {
             return new Promise((resolve, reject) => {
@@ -836,7 +788,7 @@
 
         function dbPutHomework(hwObj) {
             return new Promise((resolve, reject) => {
-                if (!dbInstance) return reject('No DB');
+                if (!dbInstance) return resolve(false);
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
                 const req = store.put(hwObj);
@@ -847,7 +799,7 @@
 
         function dbDeleteHomework(id) {
             return new Promise((resolve, reject) => {
-                if (!dbInstance) return reject('No DB');
+                if (!dbInstance) return resolve(false);
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
                 const req = store.delete(id);
@@ -856,128 +808,14 @@
             });
         }
 
-        // =========================================================================
-        // 4. ตัวแปรสถานะ (STATE MANAGEMENT)
-        // =========================================================================
-        const TODAY_OBJ = new Date(); // ดึงวันที่ปัจจุบันจริงจากเครื่องอัตโนมัติ
-        const TODAY_STR = formatDateISO(TODAY_OBJ);
-
-        let currentYear = TODAY_OBJ.getFullYear();
-        let currentMonth = TODAY_OBJ.getMonth();
-        let selectedDateStr = TODAY_STR;
-        let currentScheduleMode = 'grid'; // 'grid' หรือ 'list'
-        let currentScheduleFilter = 'ALL';
-        let homeworks = [];
-        let editingHomeworkId = null; // เก็บ ID กรณีกำลังแก้ไขงานเดิม
-
-        // ตัวแปรชั่วคราวสำหรับฟอร์มเพิ่ม/แก้ไขการบ้าน
-        let tempLinks = [];
-        let tempImages = []; // เก็บ { name, dataUrl }
-        let tempFiles = [];  // เก็บ { name, type, size, blob }
-        let isAttachmentsExpanded = false;
-
-        const THAI_MONTHS = [
-            'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
-        ];
-        const THAI_DAYS_FULL = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
-
-        // =========================================================================
-        // 5. การเริ่มต้นทำงาน (INITIALIZATION)
-        // =========================================================================
-        window.addEventListener('DOMContentLoaded', async () => {
-            setTimeout(() => {
-                document.getElementById('splash-progress').style.width = '100%';
-            }, 100);
-
-            setTimeout(() => {
-                hideSplash();
-            }, 1500);
-
-            try {
-                await initDatabase();
-                homeworks = await dbGetAllHomeworks();
-
-                // ถ้าเปิดครั้งแรกยังไม่มีข้อมูล ให้ใส่ตัวอย่าง 2 งานพร้อมลิงก์ให้ดูเป็นแนวทาง
-                if (homeworks.length === 0) {
-                    const samples = [
-                        {
-                            id: 'sample-1',
-                            subjectCode: 'MAE67-112',
-                            title: 'แบบฝึกหัดแคลคูลัส บทที่ 3 (ส่งท้ายคาบในห้อง NG1404)',
-                            date: '2026-11-27',
-                            completed: false,
-                            links: ['https://classroom.google.com'],
-                            images: [],
-                            files: []
-                        },
-                        {
-                            id: 'sample-2',
-                            subjectCode: 'INF67-171',
-                            title: 'ออกแบบอินโฟกราฟิกหัวข้อ AI ในยุคดิจิทัล',
-                            date: '2026-11-26',
-                            completed: false,
-                            links: ['https://www.canva.com'],
-                            images: [],
-                            files: []
-                        }
-                    ];
-                    for (const item of samples) {
-                        await dbPutHomework(item);
-                    }
-                    homeworks = samples;
-                }
-            } catch (err) {
-                console.error('DB Init failed:', err);
-            }
-
-            populateSubjectSelect();
-
-            // วาดหน้าตารางเรียน (หน้าเริ่มต้น)
-            renderScheduleTimetableGrid();
-            renderScheduleList();
-            renderSubjectsLegend();
-
-            // วาดหน้าปฏิทินการบ้านเตรียมไว้
-            renderCalendar();
-            renderSelectedDayTasks();
-            renderUpcomingTasks();
-        });
-
-        function hideSplash() {
-            const splash = document.getElementById('splash-screen');
-            if (!splash || splash.classList.contains('hidden')) return;
-            splash.style.opacity = '0';
-            setTimeout(() => {
-                splash.classList.add('hidden');
-            }, 450);
-        }
-
-        function getSubjectByCode(code) {
-            return SUBJECTS.find(s => s.code === code) || SUBJECTS[0];
-        }
-
-        // =========================================================================
-        // 6. การสลับแท็บหน้าหลัก (NAVIGATION)
-        // =========================================================================
-        function switchTab(tabName) {
-            const viewCalendar = document.getElementById('view-calendar');
-            const viewSchedule = document.getElementById('view-schedule');
-            const btnCalendar = document.getElementById('tab-calendar');
-            const btnSchedule = document.getElementById('tab-schedule');
-
-            if (tabName === 'schedule') {
-                viewSchedule.classList.remove('hidden');
-                viewCalendar.classList.add('hidden');
-
-                btnSchedule.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all bg-white text-indigo-600 shadow-sm';
-                btnCalendar.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
-            } else {
-                viewCalendar.classList.remove('hidden');
-                viewSchedule.classList.add('hidden');
-
-                btnCalendar.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all bg-white text-indigo-600 shadow-sm';
-                btnSchedule.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+        // ฟังก์ชันกลางสำหรับอัปเดตทั้งในตัวแปร LocalStorage และ IndexedDB
+        async function persistLocalState(updatedList, changedItem = null, deletedId = null) {
+            homeworks = updatedList;
+            saveHomeworksToLocalStorage(homeworks);
+            if (deletedId) {
+                await dbDeleteHomework(deletedId);
+            } else if (changedItem) {
+                await dbPutHomework(changedItem);
             }
         }
 
@@ -1728,18 +1566,26 @@
                 title,
                 date,
                 completed: existingTask ? existingTask.completed : false,
+                updatedAt: Date.now(),
                 links: [...tempLinks],
                 images: [...tempImages],
                 files: [...tempFiles]
             };
 
             try {
-                await dbPutHomework(hwRecord);
+                const nextList = [...homeworks];
                 if (isEditing) {
-                    const idx = homeworks.findIndex(h => h.id === editingHomeworkId);
-                    if (idx !== -1) homeworks[idx] = hwRecord;
+                    const idx = nextList.findIndex(h => h.id === editingHomeworkId);
+                    if (idx !== -1) nextList[idx] = hwRecord;
                 } else {
-                    homeworks.push(hwRecord);
+                    nextList.push(hwRecord);
+                }
+
+                await persistLocalState(nextList, hwRecord, null);
+
+                // ซิงค์ขึ้น Cloud Firestore ทันทีหากล็อกอิน Google อยู่
+                if (window.syncHomeworkToCloud) {
+                    window.syncHomeworkToCloud(hwRecord);
                 }
 
                 const [y, m] = date.split('-').map(Number);
@@ -1762,40 +1608,46 @@
         async function toggleComplete(id) {
             const idx = homeworks.findIndex(h => h.id === id);
             if (idx !== -1) {
-                homeworks[idx].completed = !homeworks[idx].completed;
-                await dbPutHomework(homeworks[idx]);
+                const updatedItem = {
+                    ...homeworks[idx],
+                    completed: !homeworks[idx].completed,
+                    updatedAt: Date.now()
+                };
+                const nextList = [...homeworks];
+                nextList[idx] = updatedItem;
+
+                await persistLocalState(nextList, updatedItem, null);
+                if (window.syncHomeworkToCloud) {
+                    window.syncHomeworkToCloud(updatedItem);
+                }
+
                 renderCalendar();
                 renderSelectedDayTasks();
                 renderUpcomingTasks();
-                showToast(homeworks[idx].completed ? 'เย้! ทำการบ้านเสร็จแล้ว' : 'เปลี่ยนสถานะเป็นยังไม่เสร็จ');
+                showToast(updatedItem.completed ? 'เย้! ทำการบ้านเสร็จแล้ว' : 'เปลี่ยนสถานะเป็นยังไม่เสร็จ');
             }
         }
 
         async function deleteHomework(id) {
-            await dbDeleteHomework(id);
-            homeworks = homeworks.filter(h => h.id !== id);
+            const nextList = homeworks.filter(h => h.id !== id);
+            await persistLocalState(nextList, null, id);
+            if (window.deleteHomeworkFromCloud) {
+                window.deleteHomeworkFromCloud(id);
+            }
             renderCalendar();
             renderSelectedDayTasks();
             renderUpcomingTasks();
             showToast('ลบรายการการบ้านแล้ว', 'delete');
         }
 
-        // =========================================================================
-        // 10. หน้าต่างดูรายละเอียดการบ้าน & จัดการเมนูที่ซ่อนไว้ (⋮)
-        // =========================================================================
-        function toggleDetailMenu(event) {
-            event.stopPropagation();
-            const menu = document.getElementById('detail-dropdown-menu');
-            menu.classList.toggle('hidden');
-        }
-
         function toggleTaskItemMenu(event, menuId) {
             event.stopPropagation();
-            const targetMenu = document.getElementById(menuId);
-            const isHidden = targetMenu.classList.contains('hidden');
+            const target = document.getElementById(menuId);
+            if (!target) return;
+            const isHidden = target.classList.contains('hidden');
             closeAllTaskMenus();
             if (isHidden) {
-                targetMenu.classList.remove('hidden');
+                target.classList.remove('hidden');
             }
         }
 
@@ -1805,10 +1657,16 @@
             if (detailMenu) detailMenu.classList.add('hidden');
         }
 
-        // คลิกพื้นที่ว่างใดๆ ให้ปิดเมนูจุดสามจุดที่เปิดค้างอยู่
         document.addEventListener('click', () => {
             closeAllTaskMenus();
+            document.querySelectorAll('.auth-profile-dropdown').forEach(el => el.classList.add('hidden'));
         });
+
+        function toggleDetailMenu(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('detail-dropdown-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
 
         function openDetailModal(id) {
             const task = homeworks.find(h => h.id === id);
@@ -1834,8 +1692,11 @@
                 linksSec.classList.remove('hidden');
                 linksList.innerHTML = task.links.map(url => `
                     <a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-indigo-50/70 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-700 transition group">
-                        <span class="text-xs sm:text-sm font-medium truncate">${escapeHTML(url)}</span>
-                        <span class="text-xs font-bold whitespace-nowrap flex items-center gap-1">เปิดลิงก์ <i class="ph-bold ph-arrow-square-out"></i></span>
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i class="ph-bold ph-arrow-square-out text-lg flex-shrink-0"></i>
+                            <span class="text-xs sm:text-sm font-semibold truncate">${escapeHTML(url)}</span>
+                        </div>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white text-indigo-600 shadow-sm flex-shrink-0">เปิดลิงก์</span>
                     </a>
                 `).join('');
             } else {
@@ -1848,10 +1709,10 @@
             if (task.images && task.images.length > 0) {
                 imgsSec.classList.remove('hidden');
                 imgsGrid.innerHTML = task.images.map(img => `
-                    <div onclick="openLightbox('${img.dataUrl}')" class="relative rounded-2xl overflow-hidden border border-slate-200 aspect-video bg-slate-100 cursor-zoom-in group">
-                        <img src="${img.dataUrl}" alt="${escapeHTML(img.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <div onclick="openLightbox('${img.dataUrl}')" class="group relative rounded-2xl overflow-hidden border border-slate-200 aspect-video bg-slate-100 cursor-zoom-in">
+                        <img src="${img.dataUrl}" alt="${escapeHTML(img.name || 'รูปประกอบ')}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
                         <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition flex items-center justify-center">
-                            <i class="ph-bold ph-magnifying-glass-plus text-white text-2xl opacity-0 group-hover:opacity-100 transition"></i>
+                            <span class="opacity-0 group-hover:opacity-100 bg-black/70 text-white text-xs font-semibold px-2.5 py-1 rounded-full transition">ขยายดู</span>
                         </div>
                     </div>
                 `).join('');
@@ -1859,33 +1720,58 @@
                 imgsSec.classList.add('hidden');
             }
 
-            // 3. แสดงไฟล์เอกสาร (สร้าง Object URL ให้เปิดดู/ดาวน์โหลดได้จริง)
+            // 3. แสดงไฟล์เอกสาร (รองรับทั้งไฟล์ในเครื่องนี้ และแจ้งสถานะหากเปิดจากเครื่องอื่นผ่าน Cloud Sync)
             const filesSec = document.getElementById('detail-files-section');
             const filesList = document.getElementById('detail-files-list');
-            if (task.files && task.files.length > 0) {
+            const localFiles = Array.isArray(task.files) ? task.files : [];
+            const metaFiles = Array.isArray(task.filesMeta) ? task.filesMeta : [];
+
+            if (localFiles.length > 0 || metaFiles.length > 0) {
                 filesSec.classList.remove('hidden');
                 filesList.innerHTML = '';
-                task.files.forEach(f => {
-                    const blobUrl = URL.createObjectURL(f.blob);
-                    const row = document.createElement('div');
-                    row.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80';
-                    row.innerHTML = `
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
-                                <i class="ph-fill ph-file-text text-xl"></i>
+
+                if (localFiles.length > 0) {
+                    localFiles.forEach(f => {
+                        const blobUrl = URL.createObjectURL(f.blob);
+                        const row = document.createElement('div');
+                        row.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80';
+                        row.innerHTML = `
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
+                                    <i class="ph-fill ph-file-text text-xl"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHTML(f.name)}</p>
+                                    <p class="text-[11px] text-slate-500">${formatBytes(f.size)}</p>
+                                </div>
                             </div>
-                            <div class="min-w-0">
-                                <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHTML(f.name)}</p>
-                                <p class="text-[11px] text-slate-500">${formatBytes(f.size)}</p>
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
+                                <a href="${blobUrl}" target="_blank" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 transition">เปิดดู</a>
+                                <a href="${blobUrl}" download="${escapeHTML(f.name)}" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">โหลด</a>
                             </div>
-                        </div>
-                        <div class="flex items-center gap-1.5 flex-shrink-0">
-                            <a href="${blobUrl}" target="_blank" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 transition">เปิดดู</a>
-                            <a href="${blobUrl}" download="${escapeHTML(f.name)}" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">โหลด</a>
-                        </div>
-                    `;
-                    filesList.appendChild(row);
-                });
+                        `;
+                        filesList.appendChild(row);
+                    });
+                } else {
+                    // กรณีซิงค์มาจากเครื่องอื่นที่มีไฟล์แนบใน IndexedDB ของเครื่องต้นทาง
+                    metaFiles.forEach(f => {
+                        const row = document.createElement('div');
+                        row.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-100/80 border border-slate-200';
+                        row.innerHTML = `
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center flex-shrink-0">
+                                    <i class="ph-fill ph-file-lock text-xl"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs sm:text-sm font-bold text-slate-700 truncate">${escapeHTML(f.name)}</p>
+                                    <p class="text-[11px] text-slate-500">${formatBytes(f.size)} · เก็บในเครื่องที่อัปโหลด</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white text-slate-500 border border-slate-200">ไฟล์ในเครื่องเดิม</span>
+                        `;
+                        filesList.appendChild(row);
+                    });
+                }
             } else {
                 filesSec.classList.add('hidden');
             }
@@ -1982,6 +1868,434 @@
                 '"': '&quot;'
             }[tag]));
         }
+
+        // ฟังก์ชันเชื่อม UI ปุ่ม Google Login กับ Firebase Module
+        window.toggleAuthDropdown = function(event, targetId) {
+            event.stopPropagation();
+            const el = document.getElementById(targetId);
+            if (!el) return;
+            const isHidden = el.classList.contains('hidden');
+            document.querySelectorAll('.auth-profile-dropdown').forEach(d => d.classList.add('hidden'));
+            if (isHidden) el.classList.remove('hidden');
+        };
+
+        window.renderAuthUI = function(user, isSyncing = false) {
+            const desktopContainer = document.getElementById('auth-container-desktop');
+            const mobileContainer = document.getElementById('auth-container-mobile');
+
+            if (!user) {
+                const googleSvg = `
+                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                    </svg>
+                `;
+
+                if (desktopContainer) {
+                    desktopContainer.innerHTML = `
+                        <button onclick="handleGoogleLogin()" class="flex items-center gap-2 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-2.5 rounded-2xl shadow-sm transition cursor-pointer">
+                            ${googleSvg}
+                            <div class="text-left leading-tight">
+                                <span class="block text-slate-800">เข้าสู่ระบบด้วย Google</span>
+                                <span class="block text-[10px] font-normal text-slate-400">โหมดออฟไลน์ (เก็บในเครื่อง)</span>
+                            </div>
+                        </button>
+                    `;
+                }
+
+                if (mobileContainer) {
+                    mobileContainer.innerHTML = `
+                        <button onclick="handleGoogleLogin()" class="flex items-center gap-1.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-200 text-xs font-semibold px-2.5 py-2 rounded-xl shadow-sm transition" title="เข้าสู่ระบบด้วย Google">
+                            ${googleSvg}
+                            <span>เข้าสู่ระบบ</span>
+                        </button>
+                    `;
+                }
+                return;
+            }
+
+            // กรณีล็อกอิน Google สำเร็จแล้ว
+            const displayName = escapeHTML(user.displayName || 'ผู้ใช้ Google');
+            const email = escapeHTML(user.email || '');
+            const photoUrl = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || 'User')}&background=4f46e5&color=fff`;
+            const statusText = isSyncing ? 'กำลังซิงค์ข้อมูล...' : 'ซิงค์คลาวด์แล้ว';
+            const statusDot = isSyncing ? 'bg-amber-400 animate-ping' : 'bg-emerald-500';
+
+            if (desktopContainer) {
+                desktopContainer.innerHTML = `
+                    <button onclick="toggleAuthDropdown(event, 'desktop-auth-menu')" class="flex items-center gap-2.5 bg-white hover:bg-slate-50 border border-slate-200 pl-2 pr-3 py-1.5 rounded-2xl shadow-sm transition cursor-pointer">
+                        <div class="relative">
+                            <img src="${photoUrl}" alt="Profile" class="w-8 h-8 rounded-xl object-cover border border-slate-200">
+                            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${statusDot} ring-2 ring-white"></span>
+                        </div>
+                        <div class="text-left leading-tight max-w-[130px]">
+                            <p class="text-xs font-bold text-slate-800 truncate">${displayName}</p>
+                            <p class="text-[10px] font-semibold text-emerald-600 flex items-center gap-1">
+                                <span>${statusText}</span>
+                            </p>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-slate-400 text-xs"></i>
+                    </button>
+
+                    <div id="desktop-auth-menu" onclick="event.stopPropagation()" class="auth-profile-dropdown hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50">
+                        <div class="px-4 py-2.5 border-b border-slate-100">
+                            <p class="text-xs font-bold text-slate-800 truncate">${displayName}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${email}</p>
+                            <div class="mt-1.5 inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> สำรองข้อมูลในเครื่อง & คลาวด์แล้ว
+                            </div>
+                        </div>
+                        <button onclick="forceCloudSyncNow()" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 flex items-center gap-2.5 transition">
+                            <i class="ph-bold ph-arrows-clockwise text-indigo-600 text-base"></i> ซิงค์ข้อมูลเดี๋ยวนี้
+                        </button>
+                        <div class="border-t border-slate-100 my-1"></div>
+                        <button onclick="handleGoogleLogout()" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition">
+                            <i class="ph-bold ph-sign-out text-base"></i> ออกจากระบบ (ข้อมูลในเครื่องยังอยู่)
+                        </button>
+                    </div>
+                `;
+            }
+
+            if (mobileContainer) {
+                mobileContainer.innerHTML = `
+                    <button onclick="toggleAuthDropdown(event, 'mobile-auth-menu')" class="relative flex items-center gap-1.5 bg-white border border-slate-200 p-1 pr-2 rounded-xl shadow-sm active:scale-95 transition">
+                        <img src="${photoUrl}" alt="Profile" class="w-7 h-7 rounded-lg object-cover">
+                        <span class="w-2 h-2 rounded-full ${statusDot}"></span>
+                    </button>
+
+                    <div id="mobile-auth-menu" onclick="event.stopPropagation()" class="auth-profile-dropdown hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50">
+                        <div class="px-4 py-2 border-b border-slate-100">
+                            <p class="text-xs font-bold text-slate-800 truncate">${displayName}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${email}</p>
+                            <p class="text-[10px] font-semibold text-emerald-600 mt-1">● ${statusText}</p>
+                        </div>
+                        <button onclick="forceCloudSyncNow()" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-indigo-50 flex items-center gap-2">
+                            <i class="ph-bold ph-arrows-clockwise text-indigo-600"></i> ซิงค์ข้อมูลเดี๋ยวนี้
+                        </button>
+                        <button onclick="handleGoogleLogout()" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2">
+                            <i class="ph-bold ph-sign-out"></i> ออกจากระบบ
+                        </button>
+                    </div>
+                `;
+            }
+        };
+
+        // ฟังก์ชันรับข้อมูลที่ Merge จาก Cloud Firestore เพื่ออัปเดตหน้าจอทันที
+        window.applyMergedCloudHomeworks = async function(mergedList) {
+            homeworks = mergedList;
+            saveHomeworksToLocalStorage(homeworks);
+            for (const item of homeworks) {
+                await dbPutHomework(item);
+            }
+            renderCalendar();
+            renderSelectedDayTasks();
+            renderUpcomingTasks();
+        };
+
+        // =========================================================================
+        // 12. เริ่มต้นการทำงานของแอปพลิเคชัน (INITIALIZATION)
+        // =========================================================================
+        async function initApp() {
+            setupAppIcons();
+
+            const progressEl = document.getElementById('splash-progress');
+            if (progressEl) {
+                setTimeout(() => { progressEl.style.width = '100%'; }, 100);
+            }
+            setTimeout(hideSplash, 1400);
+
+            try {
+                await initDatabase();
+                const idbList = await dbGetAllHomeworks();
+                const lsList = loadHomeworksFromLocalStorage();
+
+                const mergedMap = new Map();
+                lsList.forEach(item => mergedMap.set(item.id, item));
+                idbList.forEach(item => {
+                    const existing = mergedMap.get(item.id);
+                    if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
+                        mergedMap.set(item.id, item);
+                    }
+                });
+                homeworks = Array.from(mergedMap.values());
+
+                if (homeworks.length === 0 && !localStorage.getItem(LS_HOMEWORKS_KEY)) {
+                    const samples = [
+                        {
+                            id: 'sample-1',
+                            subjectCode: 'MAE67-112',
+                            title: 'แบบฝึกหัดแคลคูลัส บทที่ 3 (ส่งท้ายคาบในห้อง NG1404)',
+                            date: TODAY_STR,
+                            completed: false,
+                            updatedAt: Date.now(),
+                            links: ['https://classroom.google.com'],
+                            images: [],
+                            files: []
+                        },
+                        {
+                            id: 'sample-2',
+                            subjectCode: 'INF67-171',
+                            title: 'ออกแบบอินโฟกราฟิกหัวข้อ AI ในยุคดิจิทัล',
+                            date: TODAY_STR,
+                            completed: false,
+                            updatedAt: Date.now(),
+                            links: ['https://www.canva.com'],
+                            images: [],
+                            files: []
+                        }
+                    ];
+                    for (const item of samples) {
+                        await dbPutHomework(item);
+                    }
+                    homeworks = samples;
+                }
+                saveHomeworksToLocalStorage(homeworks);
+            } catch (err) {
+                console.error('DB Init failed:', err);
+                homeworks = loadHomeworksFromLocalStorage();
+            }
+
+            populateSubjectSelect();
+            renderScheduleTimetableGrid();
+            renderScheduleList();
+            renderSubjectsLegend();
+            renderCalendar();
+            renderSelectedDayTasks();
+            renderUpcomingTasks();
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+
+    <!-- ==================== FIREBASE SDK (GOOGLE LOGIN & FIRESTORE SYNC) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            getDocs,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDITsn6x-Q-tWdmbG9fCTFvgEAoskQ1LRE",
+            authDomain: "notebook-4e758.firebaseapp.com",
+            projectId: "notebook-4e758",
+            storageBucket: "notebook-4e758.firebasestorage.app",
+            messagingSenderId: "438164718425",
+            appId: "1:438164718425:web:ff13431e78bae71aebc248",
+            measurementId: "G-79ZENNX7C3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        try { getAnalytics(app); } catch (e) {}
+
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        let currentUser = null;
+        let unsubscribeCloud = null;
+        let hasShownInitialSyncToast = false;
+
+        // เตรียมข้อมูลสำหรับขึ้น Cloud Firestore (ตัด Blob ไฟล์ใหญ่ของ IndexedDB ออก เก็บเฉพาะ Metadata + รูปที่ย่อแล้ว + ลิงก์)
+        function sanitizeForFirestore(hw) {
+            return {
+                id: hw.id,
+                subjectCode: hw.subjectCode,
+                title: hw.title,
+                date: hw.date,
+                completed: Boolean(hw.completed),
+                updatedAt: hw.updatedAt || Date.now(),
+                links: Array.isArray(hw.links) ? hw.links : [],
+                images: Array.isArray(hw.images) ? hw.images : [],
+                filesMeta: Array.isArray(hw.files)
+                    ? hw.files.map(f => ({ name: f.name, type: f.type, size: f.size }))
+                    : (Array.isArray(hw.filesMeta) ? hw.filesMeta : [])
+            };
+        }
+
+        // บันทึกการบ้าน 1 รายการขึ้น Cloud Firestore
+        window.syncHomeworkToCloud = async function(hwRecord) {
+            if (!currentUser) return;
+            try {
+                const docRef = doc(db, 'users', currentUser.uid, 'homeworks', hwRecord.id);
+                await setDoc(docRef, sanitizeForFirestore(hwRecord), { merge: true });
+            } catch (err) {
+                console.error('Firestore sync write error:', err);
+            }
+        };
+
+        // ลบการบ้าน 1 รายการออกจาก Cloud Firestore
+        window.deleteHomeworkFromCloud = async function(hwId) {
+            if (!currentUser) return;
+            try {
+                const docRef = doc(db, 'users', currentUser.uid, 'homeworks', hwId);
+                await deleteDoc(docRef);
+            } catch (err) {
+                console.error('Firestore delete error:', err);
+            }
+        };
+
+        // รวม (Merge) ข้อมูลจาก LocalStorage/IndexedDB ในเครื่อง กับข้อมูลบน Cloud Firestore
+        async function mergeLocalAndCloudData(user) {
+            window.renderAuthUI(user, true);
+            const userHwCol = collection(db, 'users', user.uid, 'homeworks');
+
+            try {
+                const cloudSnap = await getDocs(userHwCol);
+                const cloudMap = new Map();
+                cloudSnap.forEach(d => {
+                    cloudMap.set(d.id, d.data());
+                });
+
+                // ดึงข้อมูลในเครื่องทั้งหมด (ไม่หายแน่นอน)
+                const localMap = new Map();
+                homeworks.forEach(item => localMap.set(item.id, item));
+
+                const mergedMap = new Map();
+                let uploadedCount = 0;
+
+                // 1. ตรวจสอบรายการที่มีในเครื่อง: ถ้ายังไม่มีบน Cloud หรือในเครื่องใหม่กว่า ให้อัปโหลดขึ้น Cloud
+                for (const [id, localItem] of localMap.entries()) {
+                    const cloudItem = cloudMap.get(id);
+                    if (!cloudItem) {
+                        mergedMap.set(id, localItem);
+                        await setDoc(doc(db, 'users', user.uid, 'homeworks', id), sanitizeForFirestore(localItem));
+                        uploadedCount++;
+                    } else if ((localItem.updatedAt || 0) > (cloudItem.updatedAt || 0)) {
+                        mergedMap.set(id, localItem);
+                        await setDoc(doc(db, 'users', user.uid, 'homeworks', id), sanitizeForFirestore(localItem), { merge: true });
+                        uploadedCount++;
+                    } else {
+                        // รักษาไฟล์ Blob ใน IndexedDB ของเครื่องนี้ไว้หากมี
+                        mergedMap.set(id, {
+                            ...cloudItem,
+                            files: localItem.files || []
+                        });
+                    }
+                }
+
+                // 2. เพิ่มรายการที่มีอยู่บน Cloud แต่ยังไม่มีในเครื่องนี้
+                for (const [id, cloudItem] of cloudMap.entries()) {
+                    if (!mergedMap.has(id)) {
+                        mergedMap.set(id, {
+                            ...cloudItem,
+                            files: []
+                        });
+                    }
+                }
+
+                await window.applyMergedCloudHomeworks(Array.from(mergedMap.values()));
+                window.renderAuthUI(user, false);
+
+                if (!hasShownInitialSyncToast) {
+                    hasShownInitialSyncToast = true;
+                    if (uploadedCount > 0) {
+                        showToast(`ซิงค์การบ้านจากเครื่อง (${uploadedCount} รายการ) ขึ้นบัญชี Google เรียบร้อยแล้ว!`);
+                    } else {
+                        showToast(`เข้าสู่ระบบ ${user.displayName || 'Google'} และซิงค์ข้อมูลเรียบร้อย!`);
+                    }
+                }
+
+                // 3. เปิดฟังการเปลี่ยนแปลงแบบ Real-time (onSnapshot) เผื่อแก้ไขจากอีกเครื่อง
+                if (unsubscribeCloud) unsubscribeCloud();
+                unsubscribeCloud = onSnapshot(userHwCol, async (snapshot) => {
+                    if (snapshot.metadata.hasPendingWrites) return;
+                    const currentLocalMap = new Map(homeworks.map(h => [h.id, h]));
+                    const nextMap = new Map();
+
+                    snapshot.forEach(docSnap => {
+                        const cData = docSnap.data();
+                        const existingLocal = currentLocalMap.get(docSnap.id);
+                        nextMap.set(docSnap.id, {
+                            ...cData,
+                            files: existingLocal?.files || []
+                        });
+                    });
+
+                    // คงรายการที่อาจกำลังอัปโหลดค้างอยู่ไม่ให้หาย
+                    for (const [id, lItem] of currentLocalMap.entries()) {
+                        if (!nextMap.has(id)) {
+                            nextMap.set(id, lItem);
+                        }
+                    }
+
+                    await window.applyMergedCloudHomeworks(Array.from(nextMap.values()));
+                });
+
+            } catch (err) {
+                console.error('Merge sync error:', err);
+                window.renderAuthUI(user, false);
+                showToast('เข้าสู่ระบบสำเร็จ (ข้อมูลในเครื่องยังปลอดภัยครบถ้วน)');
+            }
+        }
+
+        // ฟังก์ชันกดปุ่มเข้าสู่ระบบด้วย Google
+        window.handleGoogleLogin = async function() {
+            try {
+                await signInWithPopup(auth, provider);
+            } catch (error) {
+                console.warn('Popup login issue, trying redirect:', error.code);
+                if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
+                    await signInWithRedirect(auth, provider);
+                } else if (error.code === 'auth/unauthorized-domain') {
+                    showToast('กรุณาเพิ่มโดเมนนี้ใน Firebase Auth -> Authorized domains', 'error');
+                } else {
+                    showToast('ไม่สามารถเข้าสู่ระบบได้: ' + error.message, 'error');
+                }
+            }
+        };
+
+        // ฟังก์ชันกดปุ่มออกจากระบบ (เก็บข้อมูลใน LocalStorage และ IndexedDB ไว้ครบถ้วน)
+        window.handleGoogleLogout = async function() {
+            document.querySelectorAll('.auth-profile-dropdown').forEach(el => el.classList.add('hidden'));
+            if (unsubscribeCloud) {
+                unsubscribeCloud();
+                unsubscribeCloud = null;
+            }
+            hasShownInitialSyncToast = false;
+            await signOut(auth);
+            showToast('ออกจากระบบแล้ว (ข้อมูลการบ้านในเครื่องยังอยู่ครบ)');
+        };
+
+        // กดซิงค์ข้อมูลด้วยตนเอง
+        window.forceCloudSyncNow = async function() {
+            document.querySelectorAll('.auth-profile-dropdown').forEach(el => el.classList.add('hidden'));
+            if (!currentUser) return;
+            hasShownInitialSyncToast = false;
+            await mergeLocalAndCloudData(currentUser);
+        };
+
+        // ตรวจสอบผลลัพธ์กรณีใช้ Redirect Login
+        getRedirectResult(auth).catch((err) => console.error('Redirect result error:', err));
+
+        // ตรวจจับสถานะการล็อกอินอัตโนมัติเมื่อเปิดหน้าเว็บ
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            if (user) {
+                await mergeLocalAndCloudData(user);
+            } else {
+                window.renderAuthUI(null, false);
+            }
+        });
     </script>
 </body>
 </html>
