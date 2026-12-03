@@ -109,14 +109,14 @@
                 <div class="flex items-center gap-2 sm:hidden">
                     <!-- ปุ่ม Google Login (Mobile) -->
                     <div id="auth-container-mobile" class="relative">
-                        <button onclick="handleGoogleLogin()" class="flex items-center gap-1.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-200 text-xs font-semibold px-2.5 py-2 rounded-xl shadow-sm transition" title="เข้าสู่ระบบด้วย Google">
+                        <button onclick="handleGoogleLogin()" class="flex items-center gap-1.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-200 text-xs font-semibold px-2.5 py-2 rounded-xl shadow-sm transition" title="เข้าสู่ระบบด้วย Google เพื่อซิงค์ข้อมูล">
                             <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
                                 <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
                                 <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
                                 <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
                                 <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
                             </svg>
-                            <span>เข้าสู่ระบบ</span>
+                            <span>ซิงค์ Gmail</span>
                         </button>
                     </div>
 
@@ -142,7 +142,7 @@
 
                 <!-- ปุ่ม Google Login / โปรไฟล์ผู้ใช้ (Desktop) -->
                 <div id="auth-container-desktop" class="hidden sm:block relative">
-                    <button onclick="handleGoogleLogin()" class="flex items-center gap-2 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-2.5 rounded-2xl shadow-sm transition">
+                    <button onclick="handleGoogleLogin()" class="flex items-center gap-2 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-2.5 rounded-2xl shadow-sm transition cursor-pointer">
                         <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
                             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
                             <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
@@ -151,7 +151,7 @@
                         </svg>
                         <div class="text-left leading-tight">
                             <span class="block text-slate-800">เข้าสู่ระบบด้วย Google</span>
-                            <span class="block text-[10px] font-normal text-slate-400">โหมดออฟไลน์ (เก็บในเครื่อง)</span>
+                            <span class="block text-[10px] font-normal text-slate-400">ซิงค์ข้อมูลจากเครื่องขึ้น Gmail</span>
                         </div>
                     </button>
                 </div>
@@ -722,25 +722,115 @@
         const STORE_NAME = 'homeworks';
         let dbInstance = null;
 
-        // บันทึกลง localStorage เสมอเป็นชั้นสำรองหลัก (ไม่เก็บ Blob ไฟล์ใหญ่เพื่อไม่ให้เต็มโควต้า)
+        // แปลง Blob/File เป็น DataURL (ใช้เมื่ออัปโหลดหรือซิงค์ไฟล์ขนาดย่อมขึ้น Cloud)
+        function readFileAsDataUrl(fileOrBlob) {
+            return new Promise((resolve, reject) => {
+                if (!fileOrBlob) return resolve(null);
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = (err) => reject(err);
+                reader.readAsDataURL(fileOrBlob);
+            });
+        }
+
+        // แปลง DataURL กลับเป็น Blob เพื่อเปิดดูหรือดาวน์โหลดไฟล์ข้ามเครื่องได้จริง
+        function dataUrlToBlob(dataUrl, fallbackType = 'application/octet-stream') {
+            try {
+                const parts = dataUrl.split(',');
+                const mimeMatch = parts[0].match(/:(.*?);/);
+                const mime = mimeMatch ? mimeMatch[1] : fallbackType;
+                const byteString = atob(parts[1]);
+                const ab = new ArrayBuffer(byteString.length);
+                const ia = new Uint8Array(ab);
+                for (let i = 0; i < byteString.length; i++) {
+                    ia[i] = byteString.charCodeAt(i);
+                }
+                return new Blob([ab], { type: mime });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // สร้างอาร์เรย์ไฟล์พร้อมใช้งานทั้งในเครื่องนี้และเมื่อย้ายไปเครื่องอื่น
+        function hydrateFilesFromRecord(hw) {
+            const existingFiles = Array.isArray(hw.files) ? hw.files : [];
+            const metaFiles = Array.isArray(hw.filesMeta) ? hw.filesMeta : [];
+
+            if (existingFiles.length > 0) {
+                return existingFiles.map(f => ({
+                    name: f.name,
+                    type: f.type || 'application/octet-stream',
+                    size: f.size || 0,
+                    blob: f.blob || (f.dataUrl ? dataUrlToBlob(f.dataUrl, f.type) : null),
+                    dataUrl: f.dataUrl || null,
+                    syncedInCloud: Boolean(f.syncedInCloud || f.dataUrl)
+                }));
+            }
+
+            if (metaFiles.length > 0) {
+                return metaFiles.map(mf => {
+                    const blob = mf.dataUrl ? dataUrlToBlob(mf.dataUrl, mf.type) : null;
+                    return {
+                        name: mf.name,
+                        type: mf.type || 'application/octet-stream',
+                        size: mf.size || 0,
+                        blob,
+                        dataUrl: mf.dataUrl || null,
+                        syncedInCloud: Boolean(mf.dataUrl)
+                    };
+                });
+            }
+
+            return [];
+        }
+
+        // บันทึกลง localStorage เสมอเป็นชั้นสำรองหลัก (เก็บรูปที่ย่อแล้ว + ไฟล์ขนาดไม่เกิน 350 KB)
         function saveHomeworksToLocalStorage(list) {
             try {
-                const serializable = list.map(hw => ({
-                    id: hw.id,
-                    subjectCode: hw.subjectCode,
-                    title: hw.title,
-                    date: hw.date,
-                    completed: Boolean(hw.completed),
-                    updatedAt: hw.updatedAt || Date.now(),
-                    links: Array.isArray(hw.links) ? hw.links : [],
-                    images: Array.isArray(hw.images) ? hw.images : [],
-                    filesMeta: Array.isArray(hw.files)
-                        ? hw.files.map(f => ({ name: f.name, type: f.type, size: f.size }))
-                        : (Array.isArray(hw.filesMeta) ? hw.filesMeta : [])
-                }));
+                const serializable = list.map(hw => {
+                    const hydratedFiles = hydrateFilesFromRecord(hw);
+                    return {
+                        id: hw.id,
+                        subjectCode: hw.subjectCode,
+                        title: hw.title,
+                        date: hw.date,
+                        completed: Boolean(hw.completed),
+                        updatedAt: hw.updatedAt || Date.now(),
+                        links: Array.isArray(hw.links) ? hw.links : [],
+                        images: Array.isArray(hw.images) ? hw.images : [],
+                        filesMeta: hydratedFiles.map(f => ({
+                            name: f.name,
+                            type: f.type,
+                            size: f.size,
+                            dataUrl: (f.dataUrl && f.dataUrl.length < 480000) ? f.dataUrl : null,
+                            syncedInCloud: Boolean(f.syncedInCloud || f.dataUrl)
+                        }))
+                    };
+                });
                 localStorage.setItem(LS_HOMEWORKS_KEY, JSON.stringify(serializable));
             } catch (err) {
-                console.warn('localStorage quota warning:', err);
+                // หาก localStorage เต็ม ให้ตัด dataUrl ของไฟล์ออกแต่คงข้อมูลหลักและรายการไฟล์ไว้
+                try {
+                    const lightSerializable = list.map(hw => ({
+                        id: hw.id,
+                        subjectCode: hw.subjectCode,
+                        title: hw.title,
+                        date: hw.date,
+                        completed: Boolean(hw.completed),
+                        updatedAt: hw.updatedAt || Date.now(),
+                        links: Array.isArray(hw.links) ? hw.links : [],
+                        images: Array.isArray(hw.images) ? hw.images : [],
+                        filesMeta: (Array.isArray(hw.files) ? hw.files : (hw.filesMeta || [])).map(f => ({
+                            name: f.name,
+                            type: f.type,
+                            size: f.size,
+                            syncedInCloud: Boolean(f.syncedInCloud || f.dataUrl)
+                        }))
+                    }));
+                    localStorage.setItem(LS_HOMEWORKS_KEY, JSON.stringify(lightSerializable));
+                } catch (e2) {
+                    console.warn('localStorage quota warning:', e2);
+                }
             }
         }
 
@@ -749,7 +839,11 @@
                 const raw = localStorage.getItem(LS_HOMEWORKS_KEY);
                 if (!raw) return [];
                 const parsed = JSON.parse(raw);
-                return Array.isArray(parsed) ? parsed : [];
+                if (!Array.isArray(parsed)) return [];
+                return parsed.map(hw => ({
+                    ...hw,
+                    files: hydrateFilesFromRecord(hw)
+                }));
             } catch (err) {
                 return [];
             }
@@ -1456,8 +1550,7 @@
                         canvas.height = h;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, w, h);
-                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
                         tempImages.push({
                             name: file.name,
                             dataUrl: compressedDataUrl
@@ -1720,20 +1813,21 @@
                 imgsSec.classList.add('hidden');
             }
 
-            // 3. แสดงไฟล์เอกสาร (รองรับทั้งไฟล์ในเครื่องนี้ และแจ้งสถานะหากเปิดจากเครื่องอื่นผ่าน Cloud Sync)
+            // 3. แสดงไฟล์เอกสาร (รองรับทั้งไฟล์ในเครื่องนี้ ไฟล์ที่ซิงค์มาจาก Cloud และไฟล์ขนาดใหญ่ที่อยู่ในเครื่องต้นทาง)
             const filesSec = document.getElementById('detail-files-section');
             const filesList = document.getElementById('detail-files-list');
-            const localFiles = Array.isArray(task.files) ? task.files : [];
-            const metaFiles = Array.isArray(task.filesMeta) ? task.filesMeta : [];
+            const hydratedFiles = hydrateFilesFromRecord(task);
 
-            if (localFiles.length > 0 || metaFiles.length > 0) {
+            if (hydratedFiles.length > 0) {
                 filesSec.classList.remove('hidden');
                 filesList.innerHTML = '';
 
-                if (localFiles.length > 0) {
-                    localFiles.forEach(f => {
-                        const blobUrl = URL.createObjectURL(f.blob);
-                        const row = document.createElement('div');
+                hydratedFiles.forEach(f => {
+                    const usableBlob = f.blob || (f.dataUrl ? dataUrlToBlob(f.dataUrl, f.type) : null);
+                    const row = document.createElement('div');
+
+                    if (usableBlob) {
+                        const blobUrl = URL.createObjectURL(usableBlob);
                         row.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80';
                         row.innerHTML = `
                             <div class="flex items-center gap-2.5 min-w-0">
@@ -1742,7 +1836,7 @@
                                 </div>
                                 <div class="min-w-0">
                                     <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHTML(f.name)}</p>
-                                    <p class="text-[11px] text-slate-500">${formatBytes(f.size)}</p>
+                                    <p class="text-[11px] text-slate-500">${formatBytes(f.size)} · พร้อมเปิด/ดาวน์โหลด</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -1750,12 +1844,7 @@
                                 <a href="${blobUrl}" download="${escapeHTML(f.name)}" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">โหลด</a>
                             </div>
                         `;
-                        filesList.appendChild(row);
-                    });
-                } else {
-                    // กรณีซิงค์มาจากเครื่องอื่นที่มีไฟล์แนบใน IndexedDB ของเครื่องต้นทาง
-                    metaFiles.forEach(f => {
-                        const row = document.createElement('div');
+                    } else {
                         row.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-100/80 border border-slate-200';
                         row.innerHTML = `
                             <div class="flex items-center gap-2.5 min-w-0">
@@ -1764,14 +1853,14 @@
                                 </div>
                                 <div class="min-w-0">
                                     <p class="text-xs sm:text-sm font-bold text-slate-700 truncate">${escapeHTML(f.name)}</p>
-                                    <p class="text-[11px] text-slate-500">${formatBytes(f.size)} · เก็บในเครื่องที่อัปโหลด</p>
+                                    <p class="text-[11px] text-slate-500">${formatBytes(f.size)} · ไฟล์ขนาดใหญ่เก็บในเครื่องที่อัปโหลด</p>
                                 </div>
                             </div>
                             <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white text-slate-500 border border-slate-200">ไฟล์ในเครื่องเดิม</span>
                         `;
-                        filesList.appendChild(row);
-                    });
-                }
+                    }
+                    filesList.appendChild(row);
+                });
             } else {
                 filesSec.classList.add('hidden');
             }
@@ -1880,6 +1969,10 @@
         };
 
         window.renderAuthUI = function(user, isSyncing = false) {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => window.renderAuthUI(user, isSyncing), { once: true });
+                return;
+            }
             const desktopContainer = document.getElementById('auth-container-desktop');
             const mobileContainer = document.getElementById('auth-container-mobile');
 
@@ -1948,7 +2041,7 @@
                             </div>
                         </div>
                         <button onclick="forceCloudSyncNow()" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 flex items-center gap-2.5 transition">
-                            <i class="ph-bold ph-arrows-clockwise text-indigo-600 text-base"></i> ซิงค์ข้อมูลเดี๋ยวนี้
+                            <i class="ph-bold ph-arrows-clockwise text-indigo-600 text-base"></i> ซิงค์จากเครื่องขึ้น Gmail ตอนนี้
                         </button>
                         <div class="border-t border-slate-100 my-1"></div>
                         <button onclick="handleGoogleLogout()" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition">
@@ -1972,7 +2065,7 @@
                             <p class="text-[10px] font-semibold text-emerald-600 mt-1">● ${statusText}</p>
                         </div>
                         <button onclick="forceCloudSyncNow()" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-indigo-50 flex items-center gap-2">
-                            <i class="ph-bold ph-arrows-clockwise text-indigo-600"></i> ซิงค์ข้อมูลเดี๋ยวนี้
+                            <i class="ph-bold ph-arrows-clockwise text-indigo-600"></i> ซิงค์จากเครื่องขึ้น Gmail ตอนนี้
                         </button>
                         <button onclick="handleGoogleLogout()" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2">
                             <i class="ph-bold ph-sign-out"></i> ออกจากระบบ
@@ -1982,9 +2075,13 @@
             }
         };
 
-        // ฟังก์ชันรับข้อมูลที่ Merge จาก Cloud Firestore เพื่ออัปเดตหน้าจอทันที
+        // ฟังก์ชันรับข้อมูลที่ Merge จาก Cloud Firestore เพื่ออัปเดตทั้งตัวแปร LocalStorage และ IndexedDB
         window.applyMergedCloudHomeworks = async function(mergedList) {
-            homeworks = mergedList;
+            const normalized = mergedList.map(item => ({
+                ...item,
+                files: hydrateFilesFromRecord(item)
+            }));
+            homeworks = normalized;
             saveHomeworksToLocalStorage(homeworks);
             for (const item of homeworks) {
                 await dbPutHomework(item);
@@ -1994,9 +2091,10 @@
             renderUpcomingTasks();
         };
 
-        // =========================================================================
-        // 12. เริ่มต้นการทำงานของแอปพลิเคชัน (INITIALIZATION)
-        // =========================================================================
+        // ให้ Firebase Module เรียกใช้ตัวช่วยอ่านไฟล์เป็น DataURL ได้
+        window.readFileAsDataUrl = readFileAsDataUrl;
+        window.hydrateFilesFromRecord = hydrateFilesFromRecord;
+
         async function initApp() {
             setupAppIcons();
 
@@ -2114,9 +2212,38 @@
         let currentUser = null;
         let unsubscribeCloud = null;
         let hasShownInitialSyncToast = false;
+        let isApplyingRemoteSnapshot = false;
 
-        // เตรียมข้อมูลสำหรับขึ้น Cloud Firestore (ตัด Blob ไฟล์ใหญ่ของ IndexedDB ออก เก็บเฉพาะ Metadata + รูปที่ย่อแล้ว + ลิงก์)
-        function sanitizeForFirestore(hw) {
+        // แปลงรายการการบ้านจาก Local ให้พร้อมเก็บลงเอกสาร Firestore (รวมรูปภาพและไฟล์ขนาดย่อม <= 750 KB เพื่อให้ย้ายข้ามเครื่องได้)
+        async function buildCloudDocumentPayload(hw) {
+            const hydratedFiles = window.hydrateFilesFromRecord ? window.hydrateFilesFromRecord(hw) : (hw.files || []);
+            const cloudFilesMeta = [];
+
+            for (const f of hydratedFiles) {
+                let dataUrl = f.dataUrl || null;
+                if (!dataUrl && f.blob && f.size <= 750 * 1024 && window.readFileAsDataUrl) {
+                    try {
+                        dataUrl = await window.readFileAsDataUrl(f.blob);
+                    } catch (e) {
+                        dataUrl = null;
+                    }
+                }
+                // คุมขนาดรวมต่อ 1 เอกสาร Firestore ไม่ให้เกิน ~900 KB (ลิมิต Firestore คือ 1 MB)
+                const safeDataUrl = (dataUrl && dataUrl.length < 780000) ? dataUrl : null;
+                cloudFilesMeta.push({
+                    name: f.name,
+                    type: f.type || 'application/octet-stream',
+                    size: f.size || 0,
+                    dataUrl: safeDataUrl,
+                    syncedInCloud: Boolean(safeDataUrl)
+                });
+            }
+
+            // กรองรูปภาพให้ย่อขนาดพอดีสำหรับเอกสาร Firestore
+            const safeImages = Array.isArray(hw.images)
+                ? hw.images.filter(img => img && img.dataUrl && img.dataUrl.length < 650000)
+                : [];
+
             return {
                 id: hw.id,
                 subjectCode: hw.subjectCode,
@@ -2125,19 +2252,18 @@
                 completed: Boolean(hw.completed),
                 updatedAt: hw.updatedAt || Date.now(),
                 links: Array.isArray(hw.links) ? hw.links : [],
-                images: Array.isArray(hw.images) ? hw.images : [],
-                filesMeta: Array.isArray(hw.files)
-                    ? hw.files.map(f => ({ name: f.name, type: f.type, size: f.size }))
-                    : (Array.isArray(hw.filesMeta) ? hw.filesMeta : [])
+                images: safeImages,
+                filesMeta: cloudFilesMeta
             };
         }
 
-        // บันทึกการบ้าน 1 รายการขึ้น Cloud Firestore
+        // บันทึกการบ้าน 1 รายการขึ้น Cloud Firestore ของบัญชี Gmail
         window.syncHomeworkToCloud = async function(hwRecord) {
-            if (!currentUser) return;
+            if (!currentUser || isApplyingRemoteSnapshot) return;
             try {
+                const payload = await buildCloudDocumentPayload(hwRecord);
                 const docRef = doc(db, 'users', currentUser.uid, 'homeworks', hwRecord.id);
-                await setDoc(docRef, sanitizeForFirestore(hwRecord), { merge: true });
+                await setDoc(docRef, payload, { merge: true });
             } catch (err) {
                 console.error('Firestore sync write error:', err);
             }
@@ -2154,8 +2280,8 @@
             }
         };
 
-        // รวม (Merge) ข้อมูลจาก LocalStorage/IndexedDB ในเครื่อง กับข้อมูลบน Cloud Firestore
-        async function mergeLocalAndCloudData(user) {
+        // รวม (Merge) ข้อมูลจาก LocalStorage/IndexedDB ในเครื่อง กับข้อมูลบน Cloud Firestore ของบัญชี Gmail
+        async function mergeLocalAndCloudData(user, forceToast = false) {
             window.renderAuthUI(user, true);
             const userHwCol = collection(db, 'users', user.uid, 'homeworks');
 
@@ -2166,56 +2292,83 @@
                     cloudMap.set(d.id, d.data());
                 });
 
-                // ดึงข้อมูลในเครื่องทั้งหมด (ไม่หายแน่นอน)
+                // ข้อมูลในเครื่อง (localStorage + IndexedDB)
                 const localMap = new Map();
                 homeworks.forEach(item => localMap.set(item.id, item));
 
                 const mergedMap = new Map();
-                let uploadedCount = 0;
+                let uploadedFromLocalCount = 0;
+                let downloadedFromGmailCount = 0;
 
-                // 1. ตรวจสอบรายการที่มีในเครื่อง: ถ้ายังไม่มีบน Cloud หรือในเครื่องใหม่กว่า ให้อัปโหลดขึ้น Cloud
+                // 1. ย้ายข้อมูลจากเครื่องขึ้น Gmail: ถ้ายังไม่มีบน Cloud หรือในเครื่องอัปเดตใหม่กว่า ให้อัปโหลดขึ้นบัญชี Gmail
                 for (const [id, localItem] of localMap.entries()) {
                     const cloudItem = cloudMap.get(id);
                     if (!cloudItem) {
-                        mergedMap.set(id, localItem);
-                        await setDoc(doc(db, 'users', user.uid, 'homeworks', id), sanitizeForFirestore(localItem));
-                        uploadedCount++;
+                        const cloudPayload = await buildCloudDocumentPayload(localItem);
+                        await setDoc(doc(db, 'users', user.uid, 'homeworks', id), cloudPayload);
+                        mergedMap.set(id, {
+                            ...localItem,
+                            filesMeta: cloudPayload.filesMeta
+                        });
+                        uploadedFromLocalCount++;
                     } else if ((localItem.updatedAt || 0) > (cloudItem.updatedAt || 0)) {
-                        mergedMap.set(id, localItem);
-                        await setDoc(doc(db, 'users', user.uid, 'homeworks', id), sanitizeForFirestore(localItem), { merge: true });
-                        uploadedCount++;
+                        const cloudPayload = await buildCloudDocumentPayload(localItem);
+                        await setDoc(doc(db, 'users', user.uid, 'homeworks', id), cloudPayload, { merge: true });
+                        mergedMap.set(id, {
+                            ...localItem,
+                            filesMeta: cloudPayload.filesMeta
+                        });
+                        uploadedFromLocalCount++;
                     } else {
-                        // รักษาไฟล์ Blob ใน IndexedDB ของเครื่องนี้ไว้หากมี
+                        // ข้อมูลบน Cloud ใหม่กว่าหรือเท่ากัน -> รวมไฟล์ในเครื่องเข้ากับข้อมูลบน Cloud
+                        const localFiles = window.hydrateFilesFromRecord ? window.hydrateFilesFromRecord(localItem) : (localItem.files || []);
+                        const cloudFiles = window.hydrateFilesFromRecord ? window.hydrateFilesFromRecord(cloudItem) : [];
+                        const combinedFiles = cloudFiles.length > 0 ? cloudFiles.map(cf => {
+                            const matchLocal = localFiles.find(lf => lf.name === cf.name && lf.size === cf.size);
+                            return {
+                                ...cf,
+                                blob: cf.blob || matchLocal?.blob || null
+                            };
+                        }) : localFiles;
+
                         mergedMap.set(id, {
                             ...cloudItem,
-                            files: localItem.files || []
+                            files: combinedFiles
                         });
                     }
                 }
 
-                // 2. เพิ่มรายการที่มีอยู่บน Cloud แต่ยังไม่มีในเครื่องนี้
+                // 2. ดึงข้อมูลที่มีอยู่บนบัญชี Gmail จากเครื่องอื่นลงมาไว้ในเครื่องนี้ด้วย
                 for (const [id, cloudItem] of cloudMap.entries()) {
                     if (!mergedMap.has(id)) {
                         mergedMap.set(id, {
                             ...cloudItem,
-                            files: []
+                            files: window.hydrateFilesFromRecord ? window.hydrateFilesFromRecord(cloudItem) : []
                         });
+                        downloadedFromGmailCount++;
                     }
                 }
 
+                isApplyingRemoteSnapshot = true;
                 await window.applyMergedCloudHomeworks(Array.from(mergedMap.values()));
+                isApplyingRemoteSnapshot = false;
+
                 window.renderAuthUI(user, false);
 
-                if (!hasShownInitialSyncToast) {
+                if (forceToast || !hasShownInitialSyncToast) {
                     hasShownInitialSyncToast = true;
-                    if (uploadedCount > 0) {
-                        showToast(`ซิงค์การบ้านจากเครื่อง (${uploadedCount} รายการ) ขึ้นบัญชี Google เรียบร้อยแล้ว!`);
+                    if (uploadedFromLocalCount > 0 && downloadedFromGmailCount > 0) {
+                        showToast(`ซิงค์ ${uploadedFromLocalCount} งานจากเครื่องขึ้น Gmail และรับเพิ่ม ${downloadedFromGmailCount} งานแล้ว!`);
+                    } else if (uploadedFromLocalCount > 0) {
+                        showToast(`ย้ายการบ้านจากเครื่อง (${uploadedFromLocalCount} รายการ) ขึ้นบัญชี ${user.email || 'Gmail'} เรียบร้อย!`);
+                    } else if (downloadedFromGmailCount > 0) {
+                        showToast(`โหลดการบ้านจากบัญชี Gmail (${downloadedFromGmailCount} รายการ) ลงเครื่องเรียบร้อย!`);
                     } else {
-                        showToast(`เข้าสู่ระบบ ${user.displayName || 'Google'} และซิงค์ข้อมูลเรียบร้อย!`);
+                        showToast(`ซิงค์ข้อมูลกับ ${user.email || user.displayName || 'Gmail'} เรียบร้อยแล้ว!`);
                     }
                 }
 
-                // 3. เปิดฟังการเปลี่ยนแปลงแบบ Real-time (onSnapshot) เผื่อแก้ไขจากอีกเครื่อง
+                // 3. ฟังการเปลี่ยนแปลงแบบ Real-time (onSnapshot) เมื่อเข้าหรือแก้จากเครื่องอื่นด้วย Gmail เดิม
                 if (unsubscribeCloud) unsubscribeCloud();
                 unsubscribeCloud = onSnapshot(userHwCol, async (snapshot) => {
                     if (snapshot.metadata.hasPendingWrites) return;
@@ -2225,41 +2378,66 @@
                     snapshot.forEach(docSnap => {
                         const cData = docSnap.data();
                         const existingLocal = currentLocalMap.get(docSnap.id);
+                        const localFiles = existingLocal && window.hydrateFilesFromRecord
+                            ? window.hydrateFilesFromRecord(existingLocal)
+                            : (existingLocal?.files || []);
+                        const cloudFiles = window.hydrateFilesFromRecord
+                            ? window.hydrateFilesFromRecord(cData)
+                            : [];
+
+                        const mergedFiles = cloudFiles.length > 0 ? cloudFiles.map(cf => {
+                            const matchLocal = localFiles.find(lf => lf.name === cf.name && lf.size === cf.size);
+                            return {
+                                ...cf,
+                                blob: cf.blob || matchLocal?.blob || null
+                            };
+                        }) : localFiles;
+
                         nextMap.set(docSnap.id, {
                             ...cData,
-                            files: existingLocal?.files || []
+                            files: mergedFiles
                         });
                     });
 
-                    // คงรายการที่อาจกำลังอัปโหลดค้างอยู่ไม่ให้หาย
+                    // คงรายการที่เพิ่งสร้างในเครื่องและอาจกำลังซิงค์อยู่ไม่ให้หาย
                     for (const [id, lItem] of currentLocalMap.entries()) {
-                        if (!nextMap.has(id)) {
+                        if (!nextMap.has(id) && (Date.now() - (lItem.updatedAt || 0) < 5000)) {
                             nextMap.set(id, lItem);
                         }
                     }
 
+                    isApplyingRemoteSnapshot = true;
                     await window.applyMergedCloudHomeworks(Array.from(nextMap.values()));
+                    isApplyingRemoteSnapshot = false;
                 });
 
             } catch (err) {
                 console.error('Merge sync error:', err);
+                isApplyingRemoteSnapshot = false;
                 window.renderAuthUI(user, false);
-                showToast('เข้าสู่ระบบสำเร็จ (ข้อมูลในเครื่องยังปลอดภัยครบถ้วน)');
+                showToast('ซิงค์คลาวด์ไม่สำเร็จชั่วคราว (ข้อมูลในเครื่องยังอยู่ครบ)', 'error');
             }
         }
 
-        // ฟังก์ชันกดปุ่มเข้าสู่ระบบด้วย Google
+        // ฟังก์ชันกดปุ่มเข้าสู่ระบบด้วย Google (พร้อม Fallback กรณีเปิดผ่าน file:// หรือโดเมนที่ยังไม่ได้ตั้งค่า)
         window.handleGoogleLogin = async function() {
+            if (window.location.protocol === 'file:') {
+                showToast('หากเปิดผ่านไฟล์โดยตรง (file://) แนะนำรันผ่าน localhost หรือโฮสต์ (https) เพื่อให้ Google Sign-In ทำงานเต็มรูปแบบ', 'error');
+            }
             try {
                 await signInWithPopup(auth, provider);
             } catch (error) {
-                console.warn('Popup login issue, trying redirect:', error.code);
+                console.warn('Google login error:', error.code, error.message);
                 if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
-                    await signInWithRedirect(auth, provider);
+                    try {
+                        await signInWithRedirect(auth, provider);
+                    } catch (redirErr) {
+                        showToast('เปิดหน้าต่าง Google Login ไม่สำเร็จ: ' + redirErr.message, 'error');
+                    }
                 } else if (error.code === 'auth/unauthorized-domain') {
-                    showToast('กรุณาเพิ่มโดเมนนี้ใน Firebase Auth -> Authorized domains', 'error');
-                } else {
-                    showToast('ไม่สามารถเข้าสู่ระบบได้: ' + error.message, 'error');
+                    showToast('โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase Auth -> Authorized domains (ข้อมูลในเครื่องยังใช้งานได้ปกติ)', 'error');
+                } else if (error.code !== 'auth/popup-closed-by-user') {
+                    showToast('เข้าสู่ระบบด้วย Google ไม่สำเร็จ: ' + error.message, 'error');
                 }
             }
         };
@@ -2276,12 +2454,14 @@
             showToast('ออกจากระบบแล้ว (ข้อมูลการบ้านในเครื่องยังอยู่ครบ)');
         };
 
-        // กดซิงค์ข้อมูลด้วยตนเอง
+        // กดซิงค์ข้อมูลจากเครื่องขึ้น Gmail ด้วยตนเอง
         window.forceCloudSyncNow = async function() {
             document.querySelectorAll('.auth-profile-dropdown').forEach(el => el.classList.add('hidden'));
-            if (!currentUser) return;
-            hasShownInitialSyncToast = false;
-            await mergeLocalAndCloudData(currentUser);
+            if (!currentUser) {
+                await window.handleGoogleLogin();
+                return;
+            }
+            await mergeLocalAndCloudData(currentUser, true);
         };
 
         // ตรวจสอบผลลัพธ์กรณีใช้ Redirect Login
@@ -2290,8 +2470,11 @@
         // ตรวจจับสถานะการล็อกอินอัตโนมัติเมื่อเปิดหน้าเว็บ
         onAuthStateChanged(auth, async (user) => {
             currentUser = user;
+            if (typeof window.renderAuthUI !== 'function') {
+                window.renderAuthUI = () => {};
+            }
             if (user) {
-                await mergeLocalAndCloudData(user);
+                await mergeLocalAndCloudData(user, false);
             } else {
                 window.renderAuthUI(null, false);
             }
